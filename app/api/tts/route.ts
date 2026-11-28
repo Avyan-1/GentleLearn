@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
+import { createClient } from "@supabase/supabase-js";
+import { createHash } from "crypto";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -48,6 +50,26 @@ function resolveVoice(lang?: string): string {
     assamese: VOICE_MAP.as,
   };
   return byName[normalized] || VOICE_MAP.en;
+}
+
+/** Normalize a language input to a short locale code (e.g. "or-IN" -> "or"). */
+function shortCode(lang?: string): string {
+  if (!lang) return "en";
+  return lang.toLowerCase().trim().split("-")[0];
+}
+
+/** Map short code -> full Azure locale. Only or/as use Azure-permanent path. */
+function azureLocale(lang?: string): string | null {
+  const short = shortCode(lang);
+  if (short === "or") return "or-IN";
+  if (short === "as") return "as-IN";
+  return null;
+}
+
+function azureVoiceName(locale: string): string {
+  if (locale === "or-IN") return "or-IN-SubhasiniNeural";
+  if (locale === "as-IN") return "as-IN-YashicaNeural";
+  return "";
 }
 
 function escapeXml(text: string) {
@@ -133,7 +155,6 @@ const GOOGLE_VOICES = new Set([
   "ml",
 ]);
 
-/** Free HTTPS MP3 fallback (alternate host) when datacenter IPs block Edge TTS. */
 async function googleFreeVoice(voice: string, text: string) {
   const lang = voice.split("-")[0] || "en";
   const tl = lang === "en" ? "en-IN" : lang;
@@ -265,10 +286,120 @@ const AUDIO_HEADERS = {
   "Cache-Control": "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800",
 };
 
+const SUPABASE_BUCKET = "tts-audio";
+
+function supabaseAdmin() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return null;
+  return createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+}
+
+function hashKey(languageCode: string, voiceName: string, text: string): string {
+  return createHash("sha256")
+    .update(`${languageCode}:${voiceName}:${text.trim()}`)
+    .digest("hex");
+}
+
+/**
+ * Azure Speech path used ONLY for or-IN and as-IN, with permanent Supabase
+ * Storage caching so we never re-synthesize the same text twice.
+ */
+async function azureWithCache(text: string, languageCode: string): Promise<Response> {
+  const azureKey = process.env.AZURE_SPEECH_KEY;
+  const azureRegion = process.env.AZURE_SPEECH_REGION;
+  if (!azureKey || !azureRegion) {
+    return NextResponse.json(
+      {
+        error: `Azure Speech is not configured. Missing ${
+          !azureKey ? "AZURE_SPEECH_KEY" : "AZURE_SPEECH_REGION"
+        }.`,
+      },
+      { status: 500 },
+    );
+  }
+
+  const voiceName = azureVoiceName(languageCode);
+  const filename = `${hashKey(languageCode, voiceName, text)}.mp3`;
+
+  const admin = supabaseAdmin();
+
+  // 1. Check Supabase Storage cache first.
+  if (admin) {
+    try {
+      const { data, error } = await admin.storage
+        .from(SUPABASE_BUCKET)
+        .download(filename);
+      if (!error && data) {
+        const buf = Buffer.from(await data.arrayBuffer());
+        if (buf.length > 512) {
+          return new Response(new Uint8Array(buf), {
+            headers: { ...AUDIO_HEADERS, "X-Voice": "cache" },
+          });
+        }
+      }
+    } catch {
+      // Cache miss or storage error; fall through to synthesis.
+    }
+  }
+
+  // 2. Synthesize with Azure.
+  const ssml = `<speak version="1.0" xml:lang="${languageCode}"><voice name="${voiceName}"><prosody rate="-8%">${escapeXml(text)}</prosody></voice></speak>`;
+  let audio: Buffer | null = null;
+  try {
+    const response = await fetch(
+      `https://${azureRegion}.tts.speech.microsoft.com/cognitiveservices/v1`,
+      {
+        method: "POST",
+        headers: {
+          "Ocp-Apim-Subscription-Key": azureKey,
+          "Content-Type": "application/ssml+xml",
+          "X-Microsoft-OutputFormat": "audio-16khz-128kbitrate-mono-mp3",
+        },
+        body: ssml,
+      },
+    );
+    if (response.ok) {
+      const buf = Buffer.from(await response.arrayBuffer());
+      if (buf.length > 512) audio = buf;
+    }
+  } catch {
+    audio = null;
+  }
+
+  if (!audio) {
+    return new Response(null, { status: 204 });
+  }
+
+  // 3. Upload to Supabase Storage (upsert) for permanent caching.
+  if (admin) {
+    try {
+      await admin.storage.from(SUPABASE_BUCKET).upload(filename, audio, {
+        contentType: "audio/mpeg",
+        upsert: true,
+      });
+    } catch {
+      // Caching failure is non-fatal; still return audio.
+    }
+  }
+
+  return new Response(new Uint8Array(audio), {
+    headers: { ...AUDIO_HEADERS, "X-Voice": "azure" },
+  });
+}
+
 async function synthesize(rawText: string, language: string) {
   const text = rawText.trim().slice(0, 1200);
   if (!text) {
     return NextResponse.json({ error: "No text to read." }, { status: 400 });
+  }
+
+  // Route ONLY or-IN and as-IN to the Azure handler (with Supabase caching).
+  const locale = azureLocale(language);
+  if (locale) {
+    return azureWithCache(text, locale);
   }
 
   const voice = resolveVoice(language);
