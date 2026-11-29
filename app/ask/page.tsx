@@ -156,8 +156,14 @@ export default function AskPage() {
       return;
     }
     if (!answer) return;
+    // Strip markdown symbols so TTS reads smoothly.
+    const clean = answer
+      .replace(/[#*_`~]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!clean) return;
     setSpeaking(true);
-    await speak(answer, lang, () => setSpeaking(false));
+    await speak(clean, lang, () => setSpeaking(false));
   }
 
   function askAnother() {
