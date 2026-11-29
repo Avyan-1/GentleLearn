@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 45;
 
 type HistoryItem = {
   role?: string;
@@ -80,111 +80,87 @@ export async function POST(request: Request) {
     const contents = normalizeHistory(body.history);
     contents.push({ role: "user", parts: [{ text: question }] });
 
-    const geminiKey = apiKey as string;
-
-    // Payload for the primary model (thinking disabled for fast ~1-2s replies).
-    const primaryPayload = JSON.stringify({
-      systemInstruction: { parts: [{ text: systemText }] },
-      contents,
-      generationConfig: {
-        maxOutputTokens: 350,
-        temperature: 0.7,
-        thinkingConfig: { thinkingBudget: 0 },
-      },
-    });
-
-    // Payload for the lite fallback (no thinkingConfig).
-    const fallbackPayload = JSON.stringify({
+    const payload = {
       systemInstruction: { parts: [{ text: systemText }] },
       contents,
       generationConfig: {
         maxOutputTokens: 350,
         temperature: 0.7,
       },
-    });
+    };
 
-    let response: Response | null = null;
-    try {
-      // Primary: gemini-3.8-flash with 8s hard timeout.
+    const geminiKey = apiKey;
+
+    async function callModel(model: string): Promise<{ ok: boolean; status: number; data: any; message: string }> {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`;
       try {
-        response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: primaryPayload,
-            signal: AbortSignal.timeout(8000),
-          },
-        );
-      } catch {
-        response = null;
-      }
-
-      // Fall back to flash-lite on timeout/non-200, with its own 8s timeout.
-      if (!response || !response.ok) {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(15000),
+        });
+        let data: any = null;
         try {
-          response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: fallbackPayload,
-              signal: AbortSignal.timeout(8000),
-            },
-          );
+          data = await res.json();
         } catch {
-          response = null;
+          data = null;
         }
+        const message = data?.error?.message || "";
+        return { ok: res.ok, status: res.status, data, message };
+      } catch (err: any) {
+        return { ok: false, status: 0, data: null, message: err?.message || "Network error" };
       }
-    } catch (error: any) {
-      console.warn("Gemini request failed:", error);
-      return NextResponse.json(
-        { error: "The AI tutor is busy right now. Please try again in a few seconds." },
-        { status: 500 },
-      );
     }
 
-    if (!response || !response.ok) {
-      return NextResponse.json(
-        { error: "The AI tutor is busy right now. Please try again in a few seconds." },
-        { status: 504 },
-      );
-    }
+    // First attempt: gemini-3.8-flash
+    let result = await callModel("gemini-3.8-flash");
 
-    if (response.status === 429) {
-      return NextResponse.json(
-        { error: "The AI tutor is busy right now. Please try again in a moment." },
-        { status: 429 },
-      );
-    }
-
-    if (!response.ok) {
-      let detail = "";
+    // If non-200, discover gemini-3 models and try the next available one.
+    if (!result.ok) {
       try {
-        const errData = await response.json();
-        detail = errData?.error?.message || "";
+        const listRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(geminiKey)}`,
+        );
+        if (listRes.ok) {
+          const listData = await listRes.json();
+          const models: any[] = listData?.models ?? [];
+          const candidates = models
+            .map((m) => String(m?.name ?? "").replace(/^models\//, ""))
+            .filter((name) => {
+              const lower = name.toLowerCase();
+              if (!lower.includes("gemini-3")) return false;
+              if (lower.includes("gemini-2.5") || lower.includes("gemini-2.0")) return false;
+              const m = models.find((x) => String(x?.name ?? "").replace(/^models\//, "") === name);
+              const methods = m?.supportedGenerationMethods ?? [];
+              return Array.isArray(methods) && methods.includes("generateContent");
+            })
+            .filter((name) => name !== "gemini-3.8-flash");
+
+          for (const candidate of candidates) {
+            const r = await callModel(candidate);
+            if (r.ok) {
+              result = r;
+              break;
+            }
+            result = r;
+          }
+        }
       } catch {
-        detail = await response.text().catch(() => "");
+        // ignore discovery errors
       }
-      console.warn("Gemini error:", response.status, detail);
-      return NextResponse.json(
-        { error: detail || "Gemini API error" },
-        { status: response.status >= 400 ? response.status : 502 },
-      );
     }
 
-    let data: any;
-    try {
-      data = await response.json();
-    } catch {
+    if (!result.ok) {
+      const status = result.status >= 400 ? result.status : 502;
       return NextResponse.json(
-        { error: "Unexpected response from the AI tutor." },
-        { status: 502 },
+        { error: `Model error (${result.status}): ${result.message || "Gemini API error"}` },
+        { status },
       );
     }
 
     const answer =
-      data?.candidates?.[0]?.content?.parts
+      result.data?.candidates?.[0]?.content?.parts
         ?.map((p: { text?: string }) => p?.text ?? "")
         .join("")
         .trim() || "";
