@@ -23,6 +23,27 @@ export const voiceLocales: Record<string, string> = {
   en: "en-IN",
 };
 
+
+function normalizeLang(code: string): string {
+  const short = String(code ?? "").toLowerCase().trim().split("-")[0];
+  const aliases: Record<string, string> = {
+    english: "en",
+    hindi: "hi",
+    bengali: "bn",
+    bangla: "bn",
+    tamil: "ta",
+    telugu: "te",
+    kannada: "kn",
+    ka: "kn",
+    marathi: "mr",
+    gujarati: "gu",
+    punjabi: "pa",
+    malayalam: "ml",
+    mal: "ml",
+  };
+  return aliases[short] || short || "en";
+}
+
 const SILENT_WAV =
   "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 
@@ -120,7 +141,7 @@ function pickDeviceVoice(
   voices: SpeechSynthesisVoice[],
   language: string,
 ): SpeechSynthesisVoice | null {
-  const wanted = (voiceLocales[language] ?? "en-IN").toLowerCase();
+  const wanted = (voiceLocales[normalizeLang(language)] ?? "en-IN").toLowerCase();
   const short = wanted.split("-")[0];
   const inLanguage = voices.filter((voice) => {
     const tag = voice.lang.toLowerCase().replace("_", "-");
@@ -150,7 +171,7 @@ function speakOnDevice(
 
   const synth = window.speechSynthesis;
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = voiceLocales[language] ?? "en-IN";
+  utterance.lang = voiceLocales[normalizeLang(language)] ?? "en-IN";
   utterance.rate = 0.9;
   utterance.pitch = 1;
 
@@ -200,7 +221,8 @@ function chunkSpeechText(text: string, maxLen = 160): string[] {
 }
 
 function directFreeTtsUrl(chunk: string, language: string): string {
-  const tl = language === "en" ? "en-IN" : language;
+  const code = normalizeLang(language);
+  const tl = code === "en" ? "en-IN" : code;
   const host = ["https://translate", "googleapis.com"].join(".");
   const path = "/translate_tts?ie=UTF-8&client=tw-ob&tl=";
   return host + path + encodeURIComponent(tl) + "&q=" + encodeURIComponent(chunk);

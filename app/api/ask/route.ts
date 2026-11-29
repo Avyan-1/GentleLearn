@@ -23,20 +23,34 @@ type AskBody = {
 
 const LANGUAGE_NAMES: Record<string, string> = {
   en: "English",
+  english: "English",
   hi: "Hindi",
+  hindi: "Hindi",
   bn: "Bengali",
+  bengali: "Bengali",
   ta: "Tamil",
+  tamil: "Tamil",
   te: "Telugu",
+  telugu: "Telugu",
   mr: "Marathi",
+  marathi: "Marathi",
   kn: "Kannada",
+  ka: "Kannada",
+  kannada: "Kannada",
   gu: "Gujarati",
+  gujarati: "Gujarati",
   pa: "Punjabi",
+  punjabi: "Punjabi",
   ml: "Malayalam",
+  mal: "Malayalam",
+  malayalam: "Malayalam",
 };
 
 function languageName(code: string): string {
   const short = code.toLowerCase().trim().split("-")[0];
-  return LANGUAGE_NAMES[short] || code;
+  if (LANGUAGE_NAMES[short]) return LANGUAGE_NAMES[short];
+  // If a full name was passed, return it as-is (never fall back to bn/hi).
+  return code.trim() || "English";
 }
 
 function normalizeHistory(history: HistoryItem[] | undefined): { role: string; parts: { text: string }[] }[] {

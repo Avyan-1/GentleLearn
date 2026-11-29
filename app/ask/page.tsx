@@ -123,6 +123,9 @@ export default function AskPage() {
     setLoading(true);
     setError("");
     setAnswer("");
+    setOriginalAnswer("");
+    setOriginalLang("");
+    setAnswerLang("");
     try {
       const response = await fetch("/api/ask", {
         method: "POST",
