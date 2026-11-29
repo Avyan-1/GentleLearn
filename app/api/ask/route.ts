@@ -102,39 +102,16 @@ export async function POST(request: Request) {
 
     let response: Response;
     try {
-      // Try the full model first.
+      // First attempt: gemini-3.8-flash
       response = await callModel("gemini-3.8-flash");
-      // Fall back to the lite model if non-200.
+      // If 503/429 (temporary high demand), wait 2s and retry once.
+      if (response.status === 503 || response.status === 429) {
+        await new Promise((r) => setTimeout(r, 2000));
+        response = await callModel("gemini-3.8-flash");
+      }
+      // Final fallback: gemini-3.8-flash-lite
       if (!response.ok) {
         response = await callModel("gemini-3.8-flash-lite");
-      }
-      // If both fail, discover an available gemini flash model.
-      if (!response.ok) {
-        try {
-          const listRes = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(geminiKey)}`,
-          );
-          if (listRes.ok) {
-            const listData = await listRes.json();
-            const models: any[] = listData?.models ?? [];
-            const candidate = models.find((m) => {
-              const name = String(m?.name ?? "");
-              const methods = m?.supportedGenerationMethods ?? [];
-              return (
-                name.toLowerCase().includes("gemini") &&
-                name.toLowerCase().includes("flash") &&
-                Array.isArray(methods) &&
-                methods.includes("generateContent")
-              );
-            });
-            if (candidate) {
-              const modelName = String(candidate.name).replace(/^models\//, "");
-              response = await callModel(modelName);
-            }
-          }
-        } catch {
-          // ignore discovery errors
-        }
       }
     } catch (error: any) {
       console.warn("Gemini request failed:", error);
