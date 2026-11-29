@@ -78,7 +78,7 @@ export async function POST(request: Request) {
   const contents = normalizeHistory(body.history);
   contents.push({ role: "user", parts: [{ text: question }] });
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   let response: Response;
   try {
