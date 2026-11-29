@@ -82,47 +82,53 @@ export async function POST(request: Request) {
     const translateText = String(body.translateText ?? "").trim();
     const targetLanguage = languageName(String(body.targetLanguage ?? "").trim());
     if (translateText && targetLanguage) {
-      const transSystem = `You are a translator. Translate the following text into ${targetLanguage}. Use native script when the target language is a non-English Indian language. Output only the translated text with clean formatting (no markdown symbols like ### or **).`;
-      const contents = [{ role: "user", parts: [{ text: translateText }] }];
+      const prompt = `Translate the following educational answer completely into ${targetLanguage} using natural ${targetLanguage} script. Keep numbered steps clear and do not include raw markdown symbols like ### or **.\n\n${translateText}`;
+      const contents = [{ role: "user", parts: [{ text: prompt }] }];
       const payload = JSON.stringify({
-        systemInstruction: { parts: [{ text: transSystem }] },
         contents,
         generationConfig: { maxOutputTokens: 1500, temperature: 0.3 },
       });
-      try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: payload,
-            signal: AbortSignal.timeout(15000),
-          },
-        );
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          return NextResponse.json(
-            { error: errData?.error?.message || "Gemini API error" },
-            { status: res.status >= 400 ? res.status : 502 },
+
+      async function callTranslate(model: string): Promise<{ ok: boolean; status: number; data: any }> {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: payload,
+              signal: AbortSignal.timeout(15000),
+            },
           );
+          const data = await res.json().catch(() => null);
+          return { ok: res.ok, status: res.status, data };
+        } catch (err: any) {
+          return { ok: false, status: 0, data: null };
         }
-        const data = await res.json();
-        const answer =
-          data?.candidates?.[0]?.content?.parts
-            ?.filter((p: any) => typeof p.text === "string" && !p.thought)
-            .map((p: any) => p.text)
-            .join("\n")
-            .trim() || "";
-        if (!answer) {
-          return NextResponse.json({ error: "Translation failed." }, { status: 502 });
-        }
-        return NextResponse.json({ answer });
-      } catch (err: any) {
+      }
+
+      let result = await callTranslate("gemini-3.5-flash-lite");
+      if (!result.ok) {
+        result = await callTranslate("gemini-3.8-flash");
+      }
+
+      if (!result.ok) {
+        const msg = result.data?.error?.message || "Gemini API error";
         return NextResponse.json(
-          { error: err?.message || "Request failed" },
-          { status: 500 },
+          { error: `Model error (${result.status}): ${msg}` },
+          { status: result.status >= 400 ? result.status : 502 },
         );
       }
+      const answer =
+        result.data?.candidates?.[0]?.content?.parts
+          ?.filter((p: any) => typeof p.text === "string" && !p.thought)
+          .map((p: any) => p.text)
+          .join("\n")
+          .trim() || "";
+      if (!answer) {
+        return NextResponse.json({ error: "Translation failed." }, { status: 502 });
+      }
+      return NextResponse.json({ answer });
     }
 
     const question = String(body.question ?? "").trim();
