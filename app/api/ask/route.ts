@@ -81,43 +81,73 @@ export async function POST(request: Request) {
     contents.push({ role: "user", parts: [{ text: question }] });
 
     const geminiKey = apiKey as string;
-    const payloadObj = {
+
+    // Payload for the primary model (thinking disabled for fast ~1-2s replies).
+    const primaryPayload = JSON.stringify({
       systemInstruction: { parts: [{ text: systemText }] },
       contents,
       generationConfig: {
-        maxOutputTokens: 400,
+        maxOutputTokens: 350,
+        temperature: 0.7,
+        thinkingConfig: { thinkingBudget: 0 },
+      },
+    });
+
+    // Payload for the lite fallback (no thinkingConfig).
+    const fallbackPayload = JSON.stringify({
+      systemInstruction: { parts: [{ text: systemText }] },
+      contents,
+      generationConfig: {
+        maxOutputTokens: 350,
         temperature: 0.7,
       },
-    };
-    const payload = JSON.stringify(payloadObj);
+    });
 
-    async function callModel(model: string): Promise<Response> {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`;
-      return fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: payload,
-      });
-    }
-
-    let response: Response;
+    let response: Response | null = null;
     try {
-      // First attempt: gemini-3.8-flash
-      response = await callModel("gemini-3.8-flash");
-      // If 503/429 (temporary high demand), wait 2s and retry once.
-      if (response.status === 503 || response.status === 429) {
-        await new Promise((r) => setTimeout(r, 2000));
-        response = await callModel("gemini-3.8-flash");
+      // Primary: gemini-3.8-flash with 8s hard timeout.
+      try {
+        response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: primaryPayload,
+            signal: AbortSignal.timeout(8000),
+          },
+        );
+      } catch {
+        response = null;
       }
-      // Final fallback: gemini-3.8-flash-lite
-      if (!response.ok) {
-        response = await callModel("gemini-3.8-flash-lite");
+
+      // Fall back to flash-lite on timeout/non-200, with its own 8s timeout.
+      if (!response || !response.ok) {
+        try {
+          response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: fallbackPayload,
+              signal: AbortSignal.timeout(8000),
+            },
+          );
+        } catch {
+          response = null;
+        }
       }
     } catch (error: any) {
       console.warn("Gemini request failed:", error);
       return NextResponse.json(
-        { error: error?.message || "Server error" },
+        { error: "The AI tutor is busy right now. Please try again in a few seconds." },
         { status: 500 },
+      );
+    }
+
+    if (!response || !response.ok) {
+      return NextResponse.json(
+        { error: "The AI tutor is busy right now. Please try again in a few seconds." },
+        { status: 504 },
       );
     }
 
