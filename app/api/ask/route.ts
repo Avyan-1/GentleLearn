@@ -80,24 +80,33 @@ export async function POST(request: Request) {
     const contents = normalizeHistory(body.history);
     contents.push({ role: "user", parts: [{ text: question }] });
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const payload = JSON.stringify({
+      systemInstruction: { parts: [{ text: systemText }] },
+      contents,
+      generationConfig: {
+        maxOutputTokens: 500,
+        temperature: 0.7,
+        thinkingConfig: { thinkingBudget: 0 },
+      },
+    });
+
+    async function callModel(model: string): Promise<Response> {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      return fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        signal: AbortSignal.timeout(25000),
+      });
+    }
 
     let response: Response;
     try {
-      response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemText }] },
-          contents,
-          generationConfig: {
-            maxOutputTokens: 500,
-            temperature: 0.7,
-            thinkingConfig: { thinkingBudget: 0 },
-          },
-        }),
-        signal: AbortSignal.timeout(25000),
-      });
+      response = await callModel("gemini-3.8-flash");
+      if (response.status === 503 || response.status === 429) {
+        // Retry once with the lite model on high demand / rate limit.
+        response = await callModel("gemini-3.8-flash-lite");
+      }
     } catch (error: any) {
       console.warn("Gemini request failed:", error);
       return NextResponse.json(

@@ -72,14 +72,6 @@ export default function AskPage() {
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (!text.trim()) return;
-    // Save to the Family corner without blocking the AI answer.
-    if (activeLearner) {
-      try {
-        askQuestion(text.trim());
-      } catch {
-        // ignore save errors; still try AI
-      }
-    }
     setSent(true);
     setLoading(true);
     setError("");
@@ -106,6 +98,14 @@ export default function AskPage() {
       }
       setAnswer(String(data?.answer ?? ""));
       if (!isPaid) decrementRemaining();
+      // Save to Family corner only after a successful AI answer.
+      if (activeLearner) {
+        try {
+          askQuestion(text.trim());
+        } catch {
+          // ignore save errors
+        }
+      }
     } catch (err: any) {
       setError(err instanceof Error ? err.message : "Could not reach the AI tutor.");
     } finally {
