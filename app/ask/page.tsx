@@ -93,18 +93,21 @@ export default function AskPage() {
           language: lang,
         }),
       });
-      const data = await response.json().catch(() => ({}));
+      const raw = await response.text();
+      let data: any = {};
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        data = {};
+      }
       if (!response.ok) {
-        setError(
-          data?.error ||
-            t("The AI tutor could not answer right now. Please try again."),
-        );
+        setError(data?.error || raw || "Request failed");
         return;
       }
       setAnswer(String(data?.answer ?? ""));
       if (!isPaid) decrementRemaining();
-    } catch {
-      setError(t("Could not reach the AI tutor. Please try again."));
+    } catch (err: any) {
+      setError(err?.message || "Could not reach the AI tutor. Please try again.");
     } finally {
       setLoading(false);
     }

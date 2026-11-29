@@ -39,113 +39,122 @@ function normalizeHistory(history: HistoryItem[] | undefined): { role: string; p
 }
 
 export async function POST(request: Request) {
-  let body: AskBody;
   try {
-    body = (await request.json()) as AskBody;
-  } catch {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
-  }
+    let body: AskBody;
+    try {
+      body = (await request.json()) as AskBody;
+    } catch {
+      return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+    }
 
-  const question = String(body.question ?? "").trim();
-  if (!question) {
-    return NextResponse.json({ error: "Question is required." }, { status: 400 });
-  }
+    const question = String(body.question ?? "").trim();
+    if (!question) {
+      return NextResponse.json({ error: "Question is required." }, { status: 400 });
+    }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "GEMINI_API_KEY is not configured on the server." },
+        { status: 500 },
+      );
+    }
+
+    const language = String(body.language ?? "English").trim() || "English";
+    const lessonTitle = String(body.lessonTitle ?? "").trim();
+    const lessonContent = String(body.lessonContent ?? "").trim();
+
+    const systemText = [
+      "You are GentleLearn's helpful, patient tutor.",
+      "Answer the learner's question clearly and concisely using the provided lessonTitle and lessonContent as primary context.",
+      "Always respond in the learner's selected language (defaulting to English if not specified).",
+      "Keep answers practical with simple examples, and politely steer off-topic questions back to the lesson.",
+      lessonTitle ? `Lesson title: ${lessonTitle}` : "",
+      lessonContent ? `Lesson content: ${lessonContent}` : "",
+      `Learner's language: ${language}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const contents = normalizeHistory(body.history);
+    contents.push({ role: "user", parts: [{ text: question }] });
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemText }] },
+          contents,
+          generationConfig: {
+            maxOutputTokens: 500,
+            temperature: 0.7,
+          },
+        }),
+        signal: AbortSignal.timeout(9000),
+      });
+    } catch (error) {
+      console.warn("Gemini request failed:", error);
+      return NextResponse.json(
+        { error: "Could not reach the AI tutor. Please try again." },
+        { status: 502 },
+      );
+    }
+
+    if (response.status === 429) {
+      return NextResponse.json(
+        { error: "The AI tutor is busy right now. Please try again in a moment." },
+        { status: 429 },
+      );
+    }
+
+    if (!response.ok) {
+      let detail = "";
+      try {
+        const errData = await response.json();
+        detail = errData?.error?.message || "";
+      } catch {
+        detail = await response.text().catch(() => "");
+      }
+      console.warn("Gemini error:", response.status, detail);
+      return NextResponse.json(
+        { error: detail || "Gemini API error" },
+        { status: response.status >= 400 ? response.status : 502 },
+      );
+    }
+
+    let data: any;
+    try {
+      data = await response.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Unexpected response from the AI tutor." },
+        { status: 502 },
+      );
+    }
+
+    const answer =
+      data?.candidates?.[0]?.content?.parts
+        ?.map((p: { text?: string }) => p?.text ?? "")
+        .join("")
+        .trim() || "";
+
+    if (!answer) {
+      return NextResponse.json(
+        { error: "The AI tutor did not return an answer. Please try again." },
+        { status: 502 },
+      );
+    }
+
+    return NextResponse.json({ answer });
+  } catch (err: any) {
+    console.warn("Ask handler failed:", err);
     return NextResponse.json(
-      { error: "GEMINI_API_KEY is not configured on the server." },
+      { error: err?.message || "Request failed" },
       { status: 500 },
     );
   }
-
-  const language = String(body.language ?? "English").trim() || "English";
-  const lessonTitle = String(body.lessonTitle ?? "").trim();
-  const lessonContent = String(body.lessonContent ?? "").trim();
-
-  const systemText = [
-    "You are GentleLearn's helpful, patient tutor.",
-    "Answer the learner's question clearly and concisely using the provided lessonTitle and lessonContent as primary context.",
-    "Always respond in the learner's selected language (defaulting to English if not specified).",
-    "Keep answers practical with simple examples, and politely steer off-topic questions back to the lesson.",
-    lessonTitle ? `Lesson title: ${lessonTitle}` : "",
-    lessonContent ? `Lesson content: ${lessonContent}` : "",
-    `Learner's language: ${language}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  const contents = normalizeHistory(body.history);
-  contents.push({ role: "user", parts: [{ text: question }] });
-
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemText }] },
-        contents,
-        generationConfig: {
-          temperature: 0.4,
-          maxOutputTokens: 512,
-        },
-      }),
-    });
-  } catch (error) {
-    console.warn("Gemini request failed:", error);
-    return NextResponse.json(
-      { error: "Could not reach the AI tutor. Please try again." },
-      { status: 502 },
-    );
-  }
-
-  if (response.status === 429) {
-    return NextResponse.json(
-      { error: "The AI tutor is busy right now. Please try again in a moment." },
-      { status: 429 },
-    );
-  }
-
-  if (!response.ok) {
-    let detail = "";
-    try {
-      const errData = await response.json();
-      detail = errData?.error?.message || "";
-    } catch {
-      detail = await response.text().catch(() => "");
-    }
-    console.warn("Gemini error:", response.status, detail);
-    return NextResponse.json(
-      { error: detail || "Gemini API error" },
-      { status: response.status >= 400 ? response.status : 502 },
-    );
-  }
-
-  let data: any;
-  try {
-    data = await response.json();
-  } catch {
-    return NextResponse.json(
-      { error: "Unexpected response from the AI tutor." },
-      { status: 502 },
-    );
-  }
-
-  const answer =
-    data?.candidates?.[0]?.content?.parts
-      ?.map((p: { text?: string }) => p?.text ?? "")
-      .join("")
-      .trim() || "";
-
-  if (!answer) {
-    return NextResponse.json(
-      { error: "The AI tutor did not return an answer. Please try again." },
-      { status: 502 },
-    );
-  }
-
-  return NextResponse.json({ answer });
 }
