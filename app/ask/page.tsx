@@ -18,6 +18,38 @@ export default function AskPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [speaking, setSpeaking] = useState(false);
+  const [remaining, setRemaining] = useState(3);
+  const [isPaid, setIsPaid] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setIsPaid(window.localStorage.getItem("gentlelearn.is_paid") === "true");
+    const learnerId = activeLearner?.id ?? "anon";
+    const today = new Date().toISOString().slice(0, 10);
+    const key = `gentlelearn_ask_${learnerId}_${today}`;
+    const stored = window.localStorage.getItem(key);
+    if (stored !== null) {
+      const n = parseInt(stored, 10);
+      if (!Number.isNaN(n)) setRemaining(Math.max(0, Math.min(3, n)));
+    } else {
+      setRemaining(3);
+    }
+  }, [activeLearner?.id]);
+
+  function decrementRemaining() {
+    const learnerId = activeLearner?.id ?? "anon";
+    const today = new Date().toISOString().slice(0, 10);
+    const key = `gentlelearn_ask_${learnerId}_${today}`;
+    setRemaining((prev) => {
+      const next = Math.max(0, prev - 1);
+      try {
+        window.localStorage.setItem(key, String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }
 
   useEffect(() => {
     if (ready && !phone) router.replace("/login");
@@ -70,6 +102,7 @@ export default function AskPage() {
         return;
       }
       setAnswer(String(data?.answer ?? ""));
+      if (!isPaid) decrementRemaining();
     } catch {
       setError(t("Could not reach the AI tutor. Please try again."));
     } finally {
@@ -147,11 +180,23 @@ export default function AskPage() {
               className="w-full rounded-2xl border-2 border-sand-300 bg-white px-4 py-3 text-lg text-cocoa-800 outline-none placeholder:text-cocoa-500/60 focus:border-forest-500"
             />
             <div className="mt-4 flex flex-wrap items-center gap-4">
-              <Button type="submit" disabled={!text.trim() || loading} size="lg">
+              <Button
+                type="submit"
+                disabled={
+                  !text.trim() ||
+                  loading ||
+                  (!isPaid && remaining <= 0)
+                }
+                size="lg"
+              >
                 {loading ? t("Thinking…") : t("Ask the tutor")}
               </Button>
               <span className="text-sm font-semibold text-cocoa-600">
-                {t("Free plan: 3 questions a day per learner.")}
+                {isPaid
+                  ? t("Unlimited questions (paid plan)")
+                  : t("{remaining} of 3 free questions left today", {
+                      remaining,
+                    })}
               </span>
             </div>
           </form>

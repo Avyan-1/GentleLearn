@@ -110,11 +110,17 @@ export async function POST(request: Request) {
   }
 
   if (!response.ok) {
-    const detail = await response.text().catch(() => "");
+    let detail = "";
+    try {
+      const errData = await response.json();
+      detail = errData?.error?.message || "";
+    } catch {
+      detail = await response.text().catch(() => "");
+    }
     console.warn("Gemini error:", response.status, detail);
     return NextResponse.json(
-      { error: "The AI tutor could not answer right now. Please try again." },
-      { status: 502 },
+      { error: detail || "Gemini API error" },
+      { status: response.status >= 400 ? response.status : 502 },
     );
   }
 
