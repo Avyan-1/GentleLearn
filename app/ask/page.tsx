@@ -101,7 +101,7 @@ export default function AskPage() {
       // Save to Family corner only after a successful AI answer.
       if (activeLearner) {
         try {
-          askQuestion(text.trim());
+          askQuestion(text.trim(), String(data?.answer ?? ""));
         } catch {
           // ignore save errors
         }
@@ -261,9 +261,15 @@ export default function AskPage() {
                   <li key={question.id}>
                     <Card className="p-5">
                       <p className="text-lg text-cocoa-800">{question.text}</p>
-                      <p className="mt-2 text-sm font-semibold text-cocoa-600">
-                        {t("Waiting for a family member to answer")}
-                      </p>
+                      {question.answer ? (
+                        <p className="mt-2 text-cocoa-700 whitespace-pre-wrap">
+                          {question.answer}
+                        </p>
+                      ) : (
+                        <p className="mt-2 text-sm font-semibold text-cocoa-600">
+                          {t("Waiting for a family member to answer")}
+                        </p>
+                      )}
                     </Card>
                   </li>
                 ))}

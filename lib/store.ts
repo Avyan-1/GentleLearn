@@ -19,6 +19,7 @@ export type Question = {
   learnerName: string;
   text: string;
   createdAt: string;
+  answer?: string;
 };
 
 export type Progress = Record<string, string>;
@@ -235,6 +236,7 @@ export function addQuestion(
   learnerId: string,
   learnerName: string,
   text: string,
+  answer?: string,
 ) {
   const questions = [
     ...getQuestions(phone),
@@ -244,6 +246,7 @@ export function addQuestion(
       learnerName,
       text,
       createdAt: new Date().toISOString(),
+      answer,
     },
   ];
   write(keys.questions(phone), questions);

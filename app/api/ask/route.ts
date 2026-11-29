@@ -84,7 +84,7 @@ export async function POST(request: Request) {
       systemInstruction: { parts: [{ text: systemText }] },
       contents,
       generationConfig: {
-        maxOutputTokens: 350,
+        maxOutputTokens: 1500,
         temperature: 0.7,
       },
     };
@@ -161,8 +161,9 @@ export async function POST(request: Request) {
 
     const answer =
       result.data?.candidates?.[0]?.content?.parts
-        ?.map((p: { text?: string }) => p?.text ?? "")
-        .join("")
+        ?.filter((p: any) => typeof p.text === "string" && !p.thought)
+        .map((p: any) => p.text)
+        .join("\n")
         .trim() || "";
 
     if (!answer) {
