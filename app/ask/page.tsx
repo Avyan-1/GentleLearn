@@ -107,7 +107,7 @@ export default function AskPage() {
       setAnswer(String(data?.answer ?? ""));
       if (!isPaid) decrementRemaining();
     } catch (err: any) {
-      setError(err?.message || "Could not reach the AI tutor. Please try again.");
+      setError(err instanceof Error ? err.message : "Could not reach the AI tutor.");
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
+export const maxDuration = 30;
 
 type HistoryItem = {
   role?: string;
@@ -92,15 +93,16 @@ export async function POST(request: Request) {
           generationConfig: {
             maxOutputTokens: 500,
             temperature: 0.7,
+            thinkingConfig: { thinkingBudget: 0 },
           },
         }),
-        signal: AbortSignal.timeout(9000),
+        signal: AbortSignal.timeout(25000),
       });
-    } catch (error) {
+    } catch (error: any) {
       console.warn("Gemini request failed:", error);
       return NextResponse.json(
-        { error: "Could not reach the AI tutor. Please try again." },
-        { status: 502 },
+        { error: error?.message || "Server error" },
+        { status: 500 },
       );
     }
 
