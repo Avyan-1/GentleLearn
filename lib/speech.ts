@@ -16,12 +16,10 @@ export const voiceLocales: Record<string, string> = {
   ta: "ta-IN",
   te: "te-IN",
   mr: "mr-IN",
-  as: "as-IN",
   kn: "kn-IN",
   gu: "gu-IN",
   pa: "pa-IN",
   ml: "ml-IN",
-  or: "or-IN",
   en: "en-IN",
 };
 

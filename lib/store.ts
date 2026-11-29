@@ -251,7 +251,9 @@ export function addQuestion(
 }
 
 export function getLanguage(): string {
-  return read<string>(keys.language, "");
+  const stored = read<string>(keys.language, "");
+  if (stored === "or" || stored === "as") return "en";
+  return stored;
 }
 
 export function setLanguage(language: string) {
@@ -344,11 +346,9 @@ export const languages = [
   { code: "ta", native: "தமிழ்", label: "Tamil" },
   { code: "te", native: "తెలుగు", label: "Telugu" },
   { code: "mr", native: "मराठी", label: "Marathi" },
-  { code: "as", native: "অসমীয়া", label: "Assamese" },
   { code: "kn", native: "ಕನ್ನಡ", label: "Kannada" },
   { code: "gu", native: "ગુજરાતી", label: "Gujarati" },
   { code: "pa", native: "ਪੰਜਾਬੀ", label: "Punjabi" },
   { code: "ml", native: "മലയാളം", label: "Malayalam" },
-  { code: "or", native: "ଓଡ଼ିଆ", label: "Odia" },
   { code: "en", native: "English", label: "English" },
 ] as const;

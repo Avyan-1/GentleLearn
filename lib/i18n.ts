@@ -7,8 +7,6 @@ import { guLessons, guUi } from "@/lib/locales/gu";
 import { knLessons, knUi } from "@/lib/locales/kn";
 import { mlLessons, mlUi } from "@/lib/locales/ml";
 import { paLessons, paUi } from "@/lib/locales/pa";
-import { orLessons, orUi } from "@/lib/locales/or";
-import { asLessons, asUi } from "@/lib/locales/as";
 import { siteDictionaries } from "@/lib/locales/site";
 import { exampleDictionaries } from "@/lib/locales/examples";
 
@@ -22,9 +20,7 @@ export type Locale =
   | "gu"
   | "kn"
   | "ml"
-  | "pa"
-  | "or"
-  | "as";
+  | "pa";
 
 /** Everything that is not English needs a dictionary entry. */
 export type UiDict = Record<string, string>;
@@ -259,8 +255,6 @@ export const uiDictionaries: Record<Locale, UiDict> = {
   kn: knUi,
   ml: mlUi,
   pa: paUi,
-  or: orUi,
-  as: asUi,
 };
 
 /* ------------------------------------------------------------------------- */
@@ -722,6 +716,4 @@ export const lessonTranslations: Record<Locale, LessonPack> = {
   kn: knLessons,
   ml: mlLessons,
   pa: paLessons,
-  or: orLessons,
-  as: asLessons,
 };
