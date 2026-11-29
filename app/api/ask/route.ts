@@ -21,6 +21,24 @@ type AskBody = {
   targetLanguage?: string;
 };
 
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: "English",
+  hi: "Hindi",
+  bn: "Bengali",
+  ta: "Tamil",
+  te: "Telugu",
+  mr: "Marathi",
+  kn: "Kannada",
+  gu: "Gujarati",
+  pa: "Punjabi",
+  ml: "Malayalam",
+};
+
+function languageName(code: string): string {
+  const short = code.toLowerCase().trim().split("-")[0];
+  return LANGUAGE_NAMES[short] || code;
+}
+
 function normalizeHistory(history: HistoryItem[] | undefined): { role: string; parts: { text: string }[] }[] {
   if (!Array.isArray(history)) return [];
   const out: { role: string; parts: { text: string }[] }[] = [];
@@ -62,7 +80,7 @@ export async function POST(request: Request) {
 
     // Translation-only mode.
     const translateText = String(body.translateText ?? "").trim();
-    const targetLanguage = String(body.targetLanguage ?? "").trim();
+    const targetLanguage = languageName(String(body.targetLanguage ?? "").trim());
     if (translateText && targetLanguage) {
       const transSystem = `You are a translator. Translate the following text into ${targetLanguage}. Use native script when the target language is a non-English Indian language. Output only the translated text with clean formatting (no markdown symbols like ### or **).`;
       const contents = [{ role: "user", parts: [{ text: translateText }] }];
@@ -112,7 +130,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Question is required." }, { status: 400 });
     }
 
-    const language = String(body.language ?? "English").trim() || "English";
+    const language = languageName(String(body.language ?? "English").trim() || "English");
     const lessonTitle = String(body.lessonTitle ?? "").trim();
     const lessonContent = String(body.lessonContent ?? "").trim();
 
