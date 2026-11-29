@@ -5,14 +5,19 @@ import { useEffect, useState } from "react";
 import { useApp } from "@/components/app-provider";
 import { useT } from "@/components/i18n";
 import { Button, Card, LinkButton, PageTitle } from "@/components/ui";
+import { speak, stopVoice } from "@/lib/speech";
 
 export default function AskPage() {
   const router = useRouter();
-  const { ready, phone, activeLearner, learners, questions, askQuestion } =
+  const { ready, phone, activeLearner, learners, questions, askQuestion, language } =
     useApp();
   const t = useT();
   const [text, setText] = useState("");
   const [sent, setSent] = useState(false);
+  const [answer, setAnswer] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [speaking, setSpeaking] = useState(false);
 
   useEffect(() => {
     if (ready && !phone) router.replace("/login");
@@ -26,12 +31,76 @@ export default function AskPage() {
     (question) => question.learnerId === activeLearner?.id,
   );
 
+  const lang =
+    language ||
+    (typeof window !== "undefined"
+      ? window.localStorage.getItem("gentlelearn.language") || "en"
+      : "en");
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!text.trim()) return;
+    // Save to the Family corner without blocking the AI answer.
+    if (activeLearner) {
+      try {
+        askQuestion(text.trim());
+      } catch {
+        // ignore save errors; still try AI
+      }
+    }
+    setSent(true);
+    setLoading(true);
+    setError("");
+    setAnswer("");
+    try {
+      const response = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: text.trim(),
+          language: lang,
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(
+          data?.error ||
+            t("The AI tutor could not answer right now. Please try again."),
+        );
+        return;
+      }
+      setAnswer(String(data?.answer ?? ""));
+    } catch {
+      setError(t("Could not reach the AI tutor. Please try again."));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function readAloud() {
+    if (speaking) {
+      stopVoice();
+      setSpeaking(false);
+      return;
+    }
+    if (!answer) return;
+    setSpeaking(true);
+    await speak(answer, lang, () => setSpeaking(false));
+  }
+
+  function askAnother() {
+    setText("");
+    setAnswer("");
+    setError("");
+    setSent(false);
+  }
+
   return (
     <div className="mx-auto max-w-2xl px-5 pt-8 pb-16">
       <PageTitle
         title={t("Ask a question")}
         subtitle={t(
-          "Type it in your own words. A family member will see it in the Family corner.",
+          "Ask any question and get an instant, step-by-step answer from your AI tutor. Your question is also saved to the Family corner.",
         )}
       />
 
@@ -52,13 +121,7 @@ export default function AskPage() {
         <>
           <form
             className="mt-8"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!text.trim()) return;
-              askQuestion(text.trim());
-              setText("");
-              setSent(true);
-            }}
+            onSubmit={submit}
           >
             <label
               htmlFor="question"
@@ -74,6 +137,8 @@ export default function AskPage() {
               onChange={(event) => {
                 setText(event.target.value);
                 setSent(false);
+                setAnswer("");
+                setError("");
               }}
               rows={4}
               placeholder={t(
@@ -82,8 +147,8 @@ export default function AskPage() {
               className="w-full rounded-2xl border-2 border-sand-300 bg-white px-4 py-3 text-lg text-cocoa-800 outline-none placeholder:text-cocoa-500/60 focus:border-forest-500"
             />
             <div className="mt-4 flex flex-wrap items-center gap-4">
-              <Button type="submit" disabled={!text.trim()} size="lg">
-                {t("Send my question")}
+              <Button type="submit" disabled={!text.trim() || loading} size="lg">
+                {loading ? t("Thinking…") : t("Ask the tutor")}
               </Button>
               <span className="text-sm font-semibold text-cocoa-600">
                 {t("Free plan: 3 questions a day per learner.")}
@@ -91,7 +156,41 @@ export default function AskPage() {
             </div>
           </form>
 
-          {sent ? (
+          {loading ? (
+            <p
+              role="status"
+              className="mt-5 rounded-2xl border-2 border-sand-300 bg-white px-5 py-4 font-semibold text-cocoa-700"
+            >
+              {t("The tutor is thinking…")}
+            </p>
+          ) : null}
+
+          {error ? (
+            <p
+              role="alert"
+              className="mt-5 rounded-2xl border-2 border-red-300 bg-red-50 px-5 py-4 font-semibold text-red-700"
+            >
+              {error}
+            </p>
+          ) : null}
+
+          {answer ? (
+            <div className="mt-5 rounded-2xl border-2 border-forest-500 bg-white px-5 py-4">
+              <p className="text-lg leading-relaxed text-cocoa-800 whitespace-pre-wrap">
+                {answer}
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <Button variant="outline" onClick={readAloud}>
+                  {speaking ? t("Stop") : t("Read aloud")}
+                </Button>
+                <Button variant="outline" onClick={askAnother}>
+                  {t("Ask another question")}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+
+          {sent && !loading && !answer && !error ? (
             <p
               role="status"
               className="mt-5 rounded-2xl border-2 border-forest-500 bg-white px-5 py-4 font-semibold text-forest-700"
