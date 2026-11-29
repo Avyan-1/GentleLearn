@@ -20,6 +20,13 @@ export default function AskPage() {
   const [speaking, setSpeaking] = useState(false);
   const [remaining, setRemaining] = useState(3);
   const [isPaid, setIsPaid] = useState(false);
+  const [answerLang, setAnswerLang] = useState("");
+
+  const lang =
+    language ||
+    (typeof window !== "undefined"
+      ? window.localStorage.getItem("gentlelearn.language") || "en"
+      : "en");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -51,6 +58,40 @@ export default function AskPage() {
     });
   }
 
+  // Auto-translate displayed answer when navbar language changes.
+  useEffect(() => {
+    if (!answer || !answerLang || answerLang === lang) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            translateText: answer,
+            targetLanguage: lang,
+          }),
+        });
+        const raw = await response.text();
+        let data: any = {};
+        try {
+          data = JSON.parse(raw);
+        } catch {
+          data = {};
+        }
+        if (!cancelled && response.ok && data?.answer) {
+          setAnswer(String(data.answer));
+          setAnswerLang(lang);
+        }
+      } catch {
+        // ignore
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (ready && !phone) router.replace("/login");
   }, [ready, phone, router]);
@@ -62,12 +103,6 @@ export default function AskPage() {
   const mine = questions.filter(
     (question) => question.learnerId === activeLearner?.id,
   );
-
-  const lang =
-    language ||
-    (typeof window !== "undefined"
-      ? window.localStorage.getItem("gentlelearn.language") || "en"
-      : "en");
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -106,6 +141,7 @@ export default function AskPage() {
           // ignore save errors
         }
       }
+      setAnswerLang(lang);
     } catch (err: any) {
       setError(err instanceof Error ? err.message : "Could not reach the AI tutor.");
     } finally {
@@ -261,15 +297,6 @@ export default function AskPage() {
                   <li key={question.id}>
                     <Card className="p-5">
                       <p className="text-lg text-cocoa-800">{question.text}</p>
-                      {question.answer ? (
-                        <p className="mt-2 text-cocoa-700 whitespace-pre-wrap">
-                          {question.answer}
-                        </p>
-                      ) : (
-                        <p className="mt-2 text-sm font-semibold text-cocoa-600">
-                          {t("Waiting for a family member to answer")}
-                        </p>
-                      )}
                     </Card>
                   </li>
                 ))}

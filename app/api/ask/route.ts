@@ -17,6 +17,8 @@ type AskBody = {
   lessonContent?: string;
   language?: string;
   history?: HistoryItem[];
+  translateText?: string;
+  targetLanguage?: string;
 };
 
 function normalizeHistory(history: HistoryItem[] | undefined): { role: string; parts: { text: string }[] }[] {
@@ -48,17 +50,66 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid request." }, { status: 400 });
     }
 
-    const question = String(body.question ?? "").trim();
-    if (!question) {
-      return NextResponse.json({ error: "Question is required." }, { status: 400 });
-    }
-
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
         { error: "GEMINI_API_KEY is not configured on the server." },
         { status: 500 },
       );
+    }
+
+    const geminiKey = apiKey;
+
+    // Translation-only mode.
+    const translateText = String(body.translateText ?? "").trim();
+    const targetLanguage = String(body.targetLanguage ?? "").trim();
+    if (translateText && targetLanguage) {
+      const transSystem = `You are a translator. Translate the following text into ${targetLanguage}. Use native script when the target language is a non-English Indian language. Output only the translated text with clean formatting (no markdown symbols like ### or **).`;
+      const contents = [{ role: "user", parts: [{ text: translateText }] }];
+      const payload = JSON.stringify({
+        systemInstruction: { parts: [{ text: transSystem }] },
+        contents,
+        generationConfig: { maxOutputTokens: 1500, temperature: 0.3 },
+      });
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: payload,
+            signal: AbortSignal.timeout(15000),
+          },
+        );
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          return NextResponse.json(
+            { error: errData?.error?.message || "Gemini API error" },
+            { status: res.status >= 400 ? res.status : 502 },
+          );
+        }
+        const data = await res.json();
+        const answer =
+          data?.candidates?.[0]?.content?.parts
+            ?.filter((p: any) => typeof p.text === "string" && !p.thought)
+            .map((p: any) => p.text)
+            .join("\n")
+            .trim() || "";
+        if (!answer) {
+          return NextResponse.json({ error: "Translation failed." }, { status: 502 });
+        }
+        return NextResponse.json({ answer });
+      } catch (err: any) {
+        return NextResponse.json(
+          { error: err?.message || "Request failed" },
+          { status: 500 },
+        );
+      }
+    }
+
+    const question = String(body.question ?? "").trim();
+    if (!question) {
+      return NextResponse.json({ error: "Question is required." }, { status: 400 });
     }
 
     const language = String(body.language ?? "English").trim() || "English";
@@ -68,8 +119,9 @@ export async function POST(request: Request) {
     const systemText = [
       "You are GentleLearn's helpful, patient tutor.",
       "Answer the learner's question clearly and concisely using the provided lessonTitle and lessonContent as primary context.",
-      "Always respond in the learner's selected language (defaulting to English if not specified).",
+      `Always respond in ${language} using native script when it is a non-English Indian language.`,
       "Keep answers practical with simple examples, and politely steer off-topic questions back to the lesson.",
+      "Render clean formatted text with no raw markdown symbols like ### or **.",
       lessonTitle ? `Lesson title: ${lessonTitle}` : "",
       lessonContent ? `Lesson content: ${lessonContent}` : "",
       `Learner's language: ${language}`,
@@ -88,8 +140,6 @@ export async function POST(request: Request) {
         temperature: 0.7,
       },
     };
-
-    const geminiKey = apiKey;
 
     async function callModel(model: string): Promise<{ ok: boolean; status: number; data: any; message: string }> {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`;
@@ -113,10 +163,10 @@ export async function POST(request: Request) {
       }
     }
 
-    // First attempt: gemini-3.8-flash
+    // Primary: gemini-3.8-flash
     let result = await callModel("gemini-3.8-flash");
 
-    // If non-200, discover gemini-3 models and try the next available one.
+    // On non-200, discover gemini-3 models and try the next available.
     if (!result.ok) {
       try {
         const listRes = await fetch(
