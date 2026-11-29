@@ -97,16 +97,17 @@ export async function POST(request: Request) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: payload,
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(8000),
       });
     }
 
     let response: Response;
     try {
-      response = await callModel("gemini-3.8-flash");
-      if (response.status === 503 || response.status === 429) {
-        // Retry once with the lite model on high demand / rate limit.
-        response = await callModel("gemini-3.8-flash-lite");
+      // Primary: lite model for fast ~1-2s responses.
+      response = await callModel("gemini-3.8-flash-lite");
+      // Fallback to the full model only if the lite model fails or is non-200.
+      if (!response.ok) {
+        response = await callModel("gemini-3.8-flash");
       }
     } catch (error: any) {
       console.warn("Gemini request failed:", error);
