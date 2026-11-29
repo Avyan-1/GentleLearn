@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 type HistoryItem = {
   role?: string;
@@ -80,34 +80,61 @@ export async function POST(request: Request) {
     const contents = normalizeHistory(body.history);
     contents.push({ role: "user", parts: [{ text: question }] });
 
-    const payload = JSON.stringify({
+    const geminiKey = apiKey as string;
+    const payloadObj = {
       systemInstruction: { parts: [{ text: systemText }] },
       contents,
       generationConfig: {
-        maxOutputTokens: 500,
+        maxOutputTokens: 400,
         temperature: 0.7,
-        thinkingConfig: { thinkingBudget: 0 },
       },
-    });
+    };
+    const payload = JSON.stringify(payloadObj);
 
-    const geminiKey = apiKey as string;
     async function callModel(model: string): Promise<Response> {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`;
       return fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: payload,
-        signal: AbortSignal.timeout(8000),
       });
     }
 
     let response: Response;
     try {
-      // Primary: lite model for fast ~1-2s responses.
-      response = await callModel("gemini-3.8-flash-lite");
-      // Fallback to the full model only if the lite model fails or is non-200.
+      // Try the full model first.
+      response = await callModel("gemini-3.8-flash");
+      // Fall back to the lite model if non-200.
       if (!response.ok) {
-        response = await callModel("gemini-3.8-flash");
+        response = await callModel("gemini-3.8-flash-lite");
+      }
+      // If both fail, discover an available gemini flash model.
+      if (!response.ok) {
+        try {
+          const listRes = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(geminiKey)}`,
+          );
+          if (listRes.ok) {
+            const listData = await listRes.json();
+            const models: any[] = listData?.models ?? [];
+            const candidate = models.find((m) => {
+              const name = String(m?.name ?? "");
+              const methods = m?.supportedGenerationMethods ?? [];
+              return (
+                name.toLowerCase().includes("gemini") &&
+                name.toLowerCase().includes("flash") &&
+                Array.isArray(methods) &&
+                methods.includes("generateContent")
+              );
+            });
+            if (candidate) {
+              const modelName = String(candidate.name).replace(/^models\//, "");
+              response = await callModel(modelName);
+            }
+          }
+        } catch {
+          // ignore discovery errors
+        }
       }
     } catch (error: any) {
       console.warn("Gemini request failed:", error);
