@@ -7,6 +7,7 @@ import { useApp } from "@/components/app-provider";
 import { useT } from "@/components/i18n";
 import { Button, Card, LinkButton, cx } from "@/components/ui";
 import { StepExample } from "@/components/lesson-examples";
+import { AskTutor } from "@/components/ask-tutor";
 import {
   exampleForLesson,
   freeLessons,
@@ -459,6 +460,14 @@ export default function LessonPage() {
           )}
         </div>
       </Card>
+
+      {!finished && currentStep ? (
+        <AskTutor
+          lessonTitle={lesson.title}
+          lessonContent={`${currentStep.title}. ${currentStep.body}`}
+          language={language}
+        />
+      ) : null}
 
       {progress[lesson.slug] && !finished ? (
         <p className="mt-4 text-center text-sm font-semibold text-forest-700">
