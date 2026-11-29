@@ -15,7 +15,10 @@ export default function AskPage() {
   const [text, setText] = useState("");
   const [sent, setSent] = useState(false);
   const [answer, setAnswer] = useState("");
+  const [originalAnswer, setOriginalAnswer] = useState("");
+  const [originalLang, setOriginalLang] = useState("");
   const [loading, setLoading] = useState(false);
+  const [translating, setTranslating] = useState(false);
   const [error, setError] = useState("");
   const [speaking, setSpeaking] = useState(false);
   const [remaining, setRemaining] = useState(3);
@@ -60,15 +63,21 @@ export default function AskPage() {
 
   // Auto-translate displayed answer when navbar language changes.
   useEffect(() => {
-    if (!answer || !answerLang || answerLang === lang) return;
+    if (!originalAnswer) return;
+    if (originalLang === lang) {
+      setAnswer(originalAnswer);
+      setAnswerLang(lang);
+      return;
+    }
     let cancelled = false;
+    setTranslating(true);
     (async () => {
       try {
         const response = await fetch("/api/ask", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            translateText: answer,
+            translateText: originalAnswer,
             targetLanguage: lang,
           }),
         });
@@ -85,10 +94,13 @@ export default function AskPage() {
         }
       } catch {
         // ignore
+      } finally {
+        if (!cancelled) setTranslating(false);
       }
     })();
     return () => {
       cancelled = true;
+      setTranslating(false);
     };
   }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -132,6 +144,9 @@ export default function AskPage() {
         return;
       }
       setAnswer(String(data?.answer ?? ""));
+      setOriginalAnswer(String(data?.answer ?? ""));
+      setOriginalLang(lang);
+      setAnswerLang(lang);
       if (!isPaid) decrementRemaining();
       // Save to Family corner only after a successful AI answer.
       if (activeLearner) {
@@ -266,6 +281,11 @@ export default function AskPage() {
 
           {answer ? (
             <div className="mt-5 rounded-2xl border-2 border-forest-500 bg-white px-5 py-4">
+              {translating ? (
+                <p className="text-sm font-semibold text-cocoa-600 mb-2">
+                  {t("Translating…")}
+                </p>
+              ) : null}
               <p className="text-lg leading-relaxed text-cocoa-800 whitespace-pre-wrap">
                 {answer}
               </p>
