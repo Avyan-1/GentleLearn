@@ -130,6 +130,7 @@ export const siteDictionaries: Record<Locale, UiDict> = {
     "No questions yet. They will appear here when a learner asks one.":
       "अभी कोई सवाल नहीं। जब कोई सीखने वाला पूछेगा, वह यहाँ दिखेगा।",
     "From {name}": "{name} की ओर से",
+    "AI answer": "AI उत्तर",
     "Everything here is private to your family and only used to keep lessons personal.":
       "यहाँ सब कुछ आपके परिवार के लिए निजी है और सिर्फ़ पाठों को व्यक्तिगत रखने के लिए इस्तेमाल होता है।",
     "Choose your language":
@@ -315,6 +316,7 @@ export const siteDictionaries: Record<Locale, UiDict> = {
     "No questions yet. They will appear here when a learner asks one.":
       "এখনও কোনো প্রশ্ন নেই। কোনো শিক্ষার্থী প্রশ্ন করলে এখানে দেখা যাবে।",
     "From {name}": "{name}-এর কাছ থেকে",
+    "AI answer": "AI উত্তর",
     "Everything here is private to your family and only used to keep lessons personal.":
       "এখানে সবকিছু আপনার পরিবারের জন্য গোপন এবং শুধু পাঠ ব্যক্তিগত রাখতে ব্যবহৃত হয়।",
     "Choose your language":
@@ -501,6 +503,7 @@ export const siteDictionaries: Record<Locale, UiDict> = {
     "No questions yet. They will appear here when a learner asks one.":
       "இன்னும் கேள்விகள் இல்லை. ஒரு கற்பவர் கேட்கும்போது இங்கே தோன்றும்.",
     "From {name}": "{name} இடமிருந்து",
+    "AI answer": "AI பதில்",
     "Everything here is private to your family and only used to keep lessons personal.":
       "இங்கே எல்லாம் உங்கள் குடும்பத்திற்குத் தனிப்பட்டது, பாடங்களை தனிப்பட்டதாக வைக்க மட்டுமே பயன்படுத்தப்படுகிறது.",
     "Choose your language":
@@ -687,6 +690,7 @@ export const siteDictionaries: Record<Locale, UiDict> = {
     "No questions yet. They will appear here when a learner asks one.":
       "ఇంకా ప్రశ్నలు లేవు. ఒకరు అడిగినప్పుడు ఇక్కడ కనిపిస్తాయి.",
     "From {name}": "{name} నుండి",
+    "AI answer": "AI సమాధానం",
     "Everything here is private to your family and only used to keep lessons personal.":
       "ఇక్కడ ప్రతిదీ మీ కుటుంబానికి గోప్యం, పాఠాలను వ్యక్తిగతంగా ఉంచడానికి మాత్రమే ఉపయోగించబడుతుంది.",
     "Choose your language":
@@ -873,6 +877,7 @@ export const siteDictionaries: Record<Locale, UiDict> = {
     "No questions yet. They will appear here when a learner asks one.":
       "अजून प्रश्न नाहीत. कोणी विचारले की इथे दिसतील.",
     "From {name}": "{name} कडून",
+    "AI answer": "AI उत्तर",
     "Everything here is private to your family and only used to keep lessons personal.":
       "इथले सर्व तुमच्या कुटुंबासाठी खाजगी आहे आणि फक्त धडे वैयक्तिक ठेवण्यासाठी वापरले जाते.",
     "Choose your language":
@@ -1059,6 +1064,7 @@ export const siteDictionaries: Record<Locale, UiDict> = {
     "No questions yet. They will appear here when a learner asks one.":
       "હજી પ્રશ્નો નથી. કોઈ શીખનાર પૂછશે ત્યારે અહીં દેખાશે.",
     "From {name}": "{name} તરફથી",
+    "AI answer": "AI જવાબ",
     "Everything here is private to your family and only used to keep lessons personal.":
       "અહીં બધું તમારા પરિવાર માટે ખાનગી છે અને ફક્ત પાઠ વ્યક્તિગત રાખવા વપરાય છે.",
     "Choose your language":
@@ -1245,6 +1251,7 @@ export const siteDictionaries: Record<Locale, UiDict> = {
     "No questions yet. They will appear here when a learner asks one.":
       "ಇನ್ನೂ ಪ್ರಶ್ನೆಗಳಿಲ್ಲ. ಯಾರಾದರೂ ಕೇಳಿದಾಗ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
     "From {name}": "{name} ಅವರಿಂದ",
+    "AI answer": "AI ಉತ್ತರ",
     "Everything here is private to your family and only used to keep lessons personal.":
       "ಇಲ್ಲಿನ ಎಲ್ಲವೂ ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಖಾಸಗಿ ಮತ್ತು ಪಾಠಗಳನ್ನು ವೈಯಕ್ತಿಕವಾಗಿ ಇಡಲು ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತದೆ.",
     "Choose your language":
@@ -1431,6 +1438,7 @@ export const siteDictionaries: Record<Locale, UiDict> = {
     "No questions yet. They will appear here when a learner asks one.":
       "ഇതുവരെ ചോദ്യങ്ങളില്ല. ആരെങ്കിലും ചോദിക്കുമ്പോൾ ഇവിടെ കാണാം.",
     "From {name}": "{name} ൽ നിന്ന്",
+    "AI answer": "AI ഉത്തരം",
     "Everything here is private to your family and only used to keep lessons personal.":
       "ഇവിടെ എല്ലാം നിങ്ങളുടെ കുടുംബത്തിന് സ്വകാര്യമാണ്, പാഠങ്ങൾ വ്യക്തിഗതമാക്കാൻ മാത്രം ഉപയോഗിക്കുന്നു.",
     "Choose your language":
@@ -1617,6 +1625,7 @@ export const siteDictionaries: Record<Locale, UiDict> = {
     "No questions yet. They will appear here when a learner asks one.":
       "ਹਾਲੇ ਕੋਈ ਸਵਾਲ ਨਹੀਂ। ਜਦੋਂ ਕੋਈ ਪੁੱਛੇਗਾ ਤਾਂ ਇੱਥੇ ਦਿਸੇਗਾ।",
     "From {name}": "{name} ਵੱਲੋਂ",
+    "AI answer": "AI ਜਵਾਬ",
     "Everything here is private to your family and only used to keep lessons personal.":
       "ਇੱਥੇ ਸਭ ਕੁਝ ਤੁਹਾਡੇ ਪਰਿਵਾਰ ਲਈ ਨਿੱਜੀ ਹੈ ਅਤੇ ਸਿਰਫ਼ ਪਾਠ ਨਿੱਜੀ ਰੱਖਣ ਲਈ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।",
     "Choose your language":

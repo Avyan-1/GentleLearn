@@ -294,6 +294,22 @@ export default function FamilyPage() {
                   <p className="mt-2 text-sm font-semibold text-cocoa-600">
                     {t("From {name}", { name: question.learnerName })}
                   </p>
+                  {question.answer ? (
+                    <details className="group mt-3 rounded-2xl border-2 border-sand-200">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 font-bold text-cocoa-800 hover:bg-sand-50 [&::-webkit-details-marker]:hidden">
+                        <span>{t("AI answer")}</span>
+                        <span
+                          aria-hidden="true"
+                          className="text-base transition-transform group-open:rotate-180"
+                        >
+                          ▾
+                        </span>
+                      </summary>
+                      <p className="whitespace-pre-wrap border-t-2 border-sand-100 px-4 py-3 text-base leading-relaxed text-cocoa-800">
+                        {question.answer}
+                      </p>
+                    </details>
+                  ) : null}
                 </Card>
               </li>
             ))}

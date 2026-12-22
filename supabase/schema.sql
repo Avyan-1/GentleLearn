@@ -22,8 +22,12 @@ create table if not exists public.questions (
   learner_id uuid not null references public.learners (id) on delete cascade,
   learner_name text not null,
   text text not null,
+  answer text,
   created_at timestamptz not null default now()
 );
+
+-- Existing databases: add the AI answer column if it is missing.
+alter table public.questions add column if not exists answer text;
 
 create index if not exists learners_user_id_idx on public.learners (user_id);
 create index if not exists progress_user_id_idx on public.progress (user_id);

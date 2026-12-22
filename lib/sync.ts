@@ -183,7 +183,7 @@ export async function syncFromRemote(): Promise<string> {
 
   const { data: questionRows, error: questionsError } = await supabase
     .from("questions")
-    .select("id,learner_id,learner_name,text,created_at")
+    .select("id,learner_id,learner_name,text,answer,created_at")
     .eq("user_id", userId)
     .order("created_at", { ascending: true });
 
@@ -195,6 +195,7 @@ export async function syncFromRemote(): Promise<string> {
       learnerId: row.learner_id as string,
       learnerName: row.learner_name as string,
       text: row.text as string,
+      answer: (row.answer as string | null) ?? undefined,
       createdAt: row.created_at as string,
     }));
     cacheQuestions(phone, questions);
@@ -269,6 +270,7 @@ export async function pushQuestion(question: Question) {
     learner_id: question.learnerId,
     learner_name: question.learnerName,
     text: question.text,
+    answer: question.answer ?? null,
     created_at: question.createdAt,
   });
   if (error) console.warn("GentleLearn sync (question):", error.message);
