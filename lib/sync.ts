@@ -183,7 +183,7 @@ export async function syncFromRemote(): Promise<string> {
 
   const { data: questionRows, error: questionsError } = await supabase
     .from("questions")
-    .select("id,learner_id,learner_name,text,answer,created_at")
+    .select("*")
     .eq("user_id", userId)
     .order("created_at", { ascending: true });
 
@@ -264,14 +264,20 @@ export async function pushQuestion(question: Question) {
   const userId = await currentUserId();
   if (!userId) return;
 
-  const { error } = await supabase.from("questions").insert({
+  const base = {
     id: question.id,
     user_id: userId,
     learner_id: question.learnerId,
     learner_name: question.learnerName,
     text: question.text,
-    answer: question.answer ?? null,
     created_at: question.createdAt,
-  });
+  };
+  let { error } = await supabase
+    .from("questions")
+    .insert({ ...base, answer: question.answer ?? null });
+  // If the `answer` column has not been added yet, still save the question.
+  if (error && /answer/i.test(error.message)) {
+    ({ error } = await supabase.from("questions").insert(base));
+  }
   if (error) console.warn("GentleLearn sync (question):", error.message);
 }
