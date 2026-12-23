@@ -97,21 +97,21 @@ export default function WelcomePage() {
             </LinkButton>
           </div>
 
-          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-cocoa-600">
+          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-base font-bold text-cocoa-600">
             <li className="flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-forest-600 text-[11px] text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-forest-600 text-[16px] text-white">
                 ✓
               </span>
               {t("Free to start")}
             </li>
             <li className="flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-forest-600 text-[11px] text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-forest-600 text-[16px] text-white">
                 ✓
               </span>
               {t("No ads")}
             </li>
             <li className="flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-forest-600 text-[11px] text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-forest-600 text-[16px] text-white">
                 ✓
               </span>
               {t("No pressure")}
@@ -207,19 +207,19 @@ export default function WelcomePage() {
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-xl text-cocoa-800">{t(plan.name)}</h3>
                 {plan.badge ? (
-                  <span className="rounded-full bg-sand-200 px-2 py-0.5 text-xs font-extrabold tracking-wide text-cocoa-700">
+                  <span className="rounded-full bg-sand-200 px-2 py-0.5 text-base font-extrabold tracking-wide text-cocoa-700">
                     {t(plan.badge)}
                   </span>
                 ) : null}
               </div>
               <p className="mt-2 flex items-baseline gap-2">
                 <span className="display text-3xl text-cocoa-800">{plan.price}</span>
-                <span className="text-sm font-semibold text-cocoa-600">
+                <span className="text-base font-semibold text-cocoa-600">
                   {t(plan.cadence)}
                 </span>
               </p>
               <p className="mt-3 flex items-start gap-2 text-cocoa-700">
-                <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-forest-600 text-[11px] text-white">
+                <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-forest-600 text-[16px] text-white">
                   ✓
                 </span>
                 {t(plan.feature)}
@@ -228,7 +228,7 @@ export default function WelcomePage() {
           ))}
         </ul>
 
-        <p className="mx-auto mt-5 max-w-lg rounded-2xl border-2 border-sand-200 bg-white px-4 py-3 text-center text-sm font-semibold text-cocoa-600">
+        <p className="mx-auto mt-5 max-w-lg rounded-2xl border-2 border-sand-200 bg-white px-4 py-3 text-center text-base font-semibold text-cocoa-600">
           {t("Payments are coming soon. No payment is taken today.")}
         </p>
 
@@ -256,7 +256,7 @@ export default function WelcomePage() {
         </Card>
       </section>
 
-      <footer className="mt-10 text-center text-sm text-cocoa-600">
+      <footer className="mt-10 text-center text-base text-cocoa-600">
         <p>{t("Made for calm, confident learning.")}</p>
         <div className="mt-2 flex justify-center gap-5 font-semibold">
           <Link href="/help" className="underline underline-offset-4">

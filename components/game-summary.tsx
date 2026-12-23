@@ -50,14 +50,14 @@ export function GameSummary({
           {t("{n}-day streak", { n: game.streak })}
         </p>
         {game.bestStreak > game.streak ? (
-          <p className="text-sm font-semibold text-cocoa-600">
+          <p className="text-base font-semibold text-cocoa-600">
             {t("Best streak: {n} days", { n: game.bestStreak })}
           </p>
         ) : null}
       </div>
 
       <div className="mt-3 border-t-2 border-amber-200 pt-3">
-        <p className="text-xs font-extrabold tracking-[0.12em] text-cocoa-600 uppercase">
+        <p className="text-base font-extrabold tracking-[0.12em] text-cocoa-600 uppercase">
           {t("Your badges")}
         </p>
         {badges.length > 0 ? (
@@ -65,7 +65,7 @@ export function GameSummary({
             {badges.map((badge) => (
               <li
                 key={badge.id}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-bold text-cocoa-700"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-base font-bold text-cocoa-700"
               >
                 <span aria-hidden="true">{badge.emoji}</span>
                 {t(badge.label)}
@@ -73,14 +73,14 @@ export function GameSummary({
             ))}
           </ul>
         ) : (
-          <p className="mt-1 text-sm font-semibold text-cocoa-600">
+          <p className="mt-1 text-base font-semibold text-cocoa-600">
             {t("Finish a lesson to earn your first badge.")}
           </p>
         )}
       </div>
 
       {game.stars > 0 && !playedToday && game.streak > 0 ? (
-        <p className="mt-3 rounded-2xl bg-white/70 px-4 py-2 text-sm font-bold text-cocoa-700">
+        <p className="mt-3 rounded-2xl bg-white/70 px-4 py-2 text-base font-bold text-cocoa-700">
           {t("Finish a lesson today to keep your streak going.")}
         </p>
       ) : null}

@@ -26,17 +26,17 @@ export function LanguageMenu() {
 
   return (
     <details ref={details} className="relative shrink-0">
-      <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 border-sand-200 bg-white px-3 py-2 text-sm font-bold text-cocoa-700 hover:bg-sand-100 [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 border-sand-200 bg-white px-3 py-2 text-base font-bold text-cocoa-700 hover:bg-sand-100 [&::-webkit-details-marker]:hidden">
         <GlobeIcon />
         <span className="hidden sm:inline">{current.label}</span>
         <span className="sm:hidden">{current.code.toUpperCase()}</span>
-        <span aria-hidden="true" className="text-xs">
+        <span aria-hidden="true" className="text-base">
           ▾
         </span>
       </summary>
 
       <div className="absolute top-full right-0 z-50 mt-2 max-h-[70vh] w-72 overflow-auto rounded-2xl border-2 border-sand-200 bg-white p-3 shadow-xl">
-        <p className="px-1 pb-2 text-xs font-extrabold tracking-widest text-cocoa-600 uppercase">
+        <p className="px-1 pb-2 text-base font-extrabold tracking-widest text-cocoa-600 uppercase">
           {t("Language")}
         </p>
         <ul className="grid grid-cols-2 gap-2">
@@ -59,7 +59,7 @@ export function LanguageMenu() {
                 <span className="block text-base leading-tight font-bold">
                   {item.native}
                 </span>
-                <span className="block text-xs font-semibold opacity-80">
+                <span className="block text-base font-semibold opacity-80">
                   {item.label}
                 </span>
               </button>

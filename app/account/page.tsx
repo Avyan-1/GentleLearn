@@ -98,7 +98,7 @@ export default function AccountPage() {
                 )}
               >
                 <span className="block font-bold">{item.native}</span>
-                <span className="block text-xs font-semibold opacity-80">
+                <span className="block text-base font-semibold opacity-80">
                   {item.label}
                 </span>
               </button>
@@ -124,7 +124,7 @@ export default function AccountPage() {
         >
           {t("Sign out")}
         </Button>
-        <p className="mt-4 text-sm text-cocoa-600">
+        <p className="mt-4 text-base text-cocoa-600">
           {t("Need help?")}{" "}
           <Link href="/help" className="font-semibold underline underline-offset-4">
             {t("Read the sign-in guide")}

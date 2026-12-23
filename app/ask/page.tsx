@@ -143,7 +143,7 @@ export default function AskPage() {
         data = {};
       }
       if (!response.ok) {
-        setError(data?.error || raw || "Request failed");
+        setError(t(String(data?.error || raw || "Request failed")));
         return;
       }
       setAnswer(String(data?.answer ?? ""));
@@ -161,7 +161,15 @@ export default function AskPage() {
       }
       setAnswerLang(lang);
     } catch (err: any) {
-      setError(err instanceof Error ? err.message : "Could not reach the AI tutor.");
+      const message = err instanceof Error ? err.message : "";
+      const unreachable = /failed to fetch|networkerror|load failed/i.test(message);
+      setError(
+        t(
+          message && !unreachable
+            ? message
+            : "Could not reach the AI tutor. Please try again.",
+        ),
+      );
     } finally {
       setLoading(false);
     }
@@ -254,7 +262,7 @@ export default function AskPage() {
               >
                 {loading ? t("Thinking…") : t("Ask the tutor")}
               </Button>
-              <span className="text-sm font-semibold text-cocoa-600">
+              <span className="text-base font-semibold text-cocoa-600">
                 {isPaid
                   ? t("Unlimited questions (paid plan)")
                   : t("{remaining} of 3 free questions left today", {
@@ -285,7 +293,7 @@ export default function AskPage() {
           {answer ? (
             <div className="mt-5 rounded-2xl border-2 border-forest-500 bg-white px-5 py-4">
               {translating ? (
-                <p className="text-sm font-semibold text-cocoa-600 mb-2">
+                <p className="text-base font-semibold text-cocoa-600 mb-2">
                   {t("Translating…")}
                 </p>
               ) : null}

@@ -96,11 +96,11 @@ export async function POST(request: Request) {
     const translateText = String(body.translateText ?? "").trim();
     const targetLanguage = languageName(String(body.targetLanguage ?? "").trim());
     if (translateText && targetLanguage) {
-      const prompt = `Translate the following educational answer completely into ${targetLanguage} using natural ${targetLanguage} script. Keep numbered steps clear and do not include raw markdown symbols like ### or **.\n\n${translateText}`;
+      const prompt = `Translate the following educational answer completely into ${targetLanguage} using natural ${targetLanguage} script. Keep numbered steps clear, use simple everyday language, and do not include raw markdown symbols like ### or **. Do not shorten or leave any sentence unfinished. Return only the translated answer.\n\n${translateText}`;
       const contents = [{ role: "user", parts: [{ text: prompt }] }];
       const payload = JSON.stringify({
         contents,
-        generationConfig: { maxOutputTokens: 1500, temperature: 0.3 },
+        generationConfig: { maxOutputTokens: 2048, temperature: 0.3 },
       });
 
       async function callTranslate(model: string): Promise<{ ok: boolean; status: number; data: any }> {
@@ -127,9 +127,13 @@ export async function POST(request: Request) {
       }
 
       if (!result.ok) {
-        const msg = result.data?.error?.message || "Gemini API error";
+        const busy = result.status === 429 || result.status === 503;
         return NextResponse.json(
-          { error: `Model error (${result.status}): ${msg}` },
+          {
+            error: busy
+              ? "The AI tutor is busy right now. Please try again in a few seconds."
+              : "Translation failed.",
+          },
           { status: result.status >= 400 ? result.status : 502 },
         );
       }
@@ -155,14 +159,18 @@ export async function POST(request: Request) {
     const lessonContent = String(body.lessonContent ?? "").trim();
 
     const systemText = [
-      "You are GentleLearn's helpful, patient tutor.",
+      "You are GentleLearn's helpful, patient tutor for older adults.",
+      "Answer in under 90 words total. Use short, simple sentences and easy everyday words.",
+      "When explaining how to do something, give at most 4 short numbered steps.",
+      "Always finish the last sentence completely — never stop halfway or leave an answer cut off.",
       "Answer the learner's question clearly and concisely using the provided lessonTitle and lessonContent as primary context.",
       `Always respond in ${language} using native script when it is a non-English Indian language.`,
       "Keep answers practical with simple examples, and politely steer off-topic questions back to the lesson.",
-      "Render clean formatted text with no raw markdown symbols like ### or **.",
+      "Render clean plain text with no raw markdown symbols like ###, **, or tables.",
       lessonTitle ? `Lesson title: ${lessonTitle}` : "",
       lessonContent ? `Lesson content: ${lessonContent}` : "",
       `Learner's language: ${language}`,
+      "Reminder: the whole answer must be under 90 words, simple, and complete.",
     ]
       .filter(Boolean)
       .join("\n");
@@ -174,8 +182,8 @@ export async function POST(request: Request) {
       systemInstruction: { parts: [{ text: systemText }] },
       contents,
       generationConfig: {
-        maxOutputTokens: 1500,
-        temperature: 0.7,
+        maxOutputTokens: 4096,
+        temperature: 0.4,
       },
     };
 
@@ -201,8 +209,14 @@ export async function POST(request: Request) {
       }
     }
 
-    // Primary: gemini-3.8-flash
-    let result = await callModel("gemini-3.8-flash");
+    // Primary: fast gemini-3.5-flash-lite gives quick, complete short answers.
+    // Fallback: gemini-3.8-flash, then other available gemini-3 models.
+    const triedModels = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+    let result = await callModel(triedModels[0]);
+
+    if (!result.ok) {
+      result = await callModel(triedModels[1]);
+    }
 
     // On non-200, discover gemini-3 models and try the next available.
     if (!result.ok) {
@@ -223,7 +237,7 @@ export async function POST(request: Request) {
               const methods = m?.supportedGenerationMethods ?? [];
               return Array.isArray(methods) && methods.includes("generateContent");
             })
-            .filter((name) => name !== "gemini-3.8-flash");
+            .filter((name) => !triedModels.includes(name));
 
           for (const candidate of candidates) {
             const r = await callModel(candidate);
@@ -240,9 +254,19 @@ export async function POST(request: Request) {
     }
 
     if (!result.ok) {
+      console.warn(
+        "Ask model failed:",
+        result.status,
+        result.message || "Gemini API error",
+      );
       const status = result.status >= 400 ? result.status : 502;
+      const busy = result.status === 429 || result.status === 503;
       return NextResponse.json(
-        { error: `Model error (${result.status}): ${result.message || "Gemini API error"}` },
+        {
+          error: busy
+            ? "The AI tutor is busy right now. Please try again in a few seconds."
+            : "The AI tutor could not answer right now. Please try again.",
+        },
         { status },
       );
     }
@@ -264,9 +288,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ answer });
   } catch (err: any) {
     console.warn("Ask handler failed:", err);
-    return NextResponse.json(
-      { error: err?.message || "Request failed" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Request failed" }, { status: 500 });
   }
 }

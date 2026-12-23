@@ -115,7 +115,7 @@ export function Card({
 
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="inline-flex items-center gap-2 rounded-full border-2 border-sand-200 bg-white px-4 py-1.5 text-xs font-extrabold tracking-[0.14em] text-cocoa-600 uppercase">
+    <p className="inline-flex items-center gap-2 rounded-full border-2 border-sand-200 bg-white px-4 py-1.5 text-base font-extrabold tracking-[0.14em] text-cocoa-600 uppercase">
       <span className="h-2.5 w-2.5 rounded-full bg-amber-400" aria-hidden="true" />
       {children}
     </p>

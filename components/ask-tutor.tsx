@@ -49,8 +49,9 @@ export function AskTutor({ lessonTitle, lessonContent, language }: Props) {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         setError(
-          data?.error ||
-            t("The AI tutor could not answer right now. Please try again."),
+          typeof data?.error === "string" && data.error
+            ? t(data.error)
+            : t("The AI tutor could not answer right now. Please try again."),
         );
         return;
       }
@@ -93,7 +94,7 @@ export function AskTutor({ lessonTitle, lessonContent, language }: Props) {
             {loading ? t("Thinking…") : t("Ask")}
           </Button>
           {loading ? (
-            <span className="text-sm font-semibold text-cocoa-600">
+            <span className="text-base font-semibold text-cocoa-600">
               {t("The tutor is thinking…")}
             </span>
           ) : null}

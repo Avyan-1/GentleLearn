@@ -64,28 +64,58 @@ export function localizeLesson(lesson: Lesson, locale: string): Lesson {
   const category = translate(locale, lesson.category) as Lesson["category"];
   const pack = lessonTranslations[locale as Locale]?.[lesson.slug];
 
-  if (!pack) return { ...lesson, category };
+  if (pack) {
+    return {
+      ...lesson,
+      category,
+      title: pack.title,
+      summary: pack.summary,
+      steps: lesson.steps.map((step, index) => {
+        const translated = pack.steps[index];
+        return translated ? { ...step, ...translated } : step;
+      }),
+      quiz: lesson.quiz?.map((question, index) => {
+        const translated = pack.quiz?.[index];
+        if (!translated) return question;
+        return {
+          ...question,
+          question: translated.question,
+          options: translated.options,
+          why: translated.why,
+        };
+      }),
+    };
+  }
 
-  return {
-    ...lesson,
-    category,
-    title: pack.title,
-    summary: pack.summary,
-    steps: lesson.steps.map((step, index) => {
-      const translated = pack.steps[index];
-      return translated ? { ...step, ...translated } : step;
-    }),
-    quiz: lesson.quiz?.map((question, index) => {
-      const translated = pack.quiz?.[index];
-      if (!translated) return question;
-      return {
-        ...question,
-        question: translated.question,
-        options: translated.options,
-        why: translated.why,
-      };
-    }),
-  };
+  // Plus lessons share the same four gentle steps; localize those and their titles.
+  if (lesson.plus) {
+    const title = translate(locale, lesson.title);
+    return {
+      ...lesson,
+      category,
+      title,
+      summary: translate(
+        locale,
+        "A Plus lesson, grouped by difficulty so you can go a little further.",
+      ),
+      steps: lesson.steps.map((step) => {
+        if (step.title.startsWith('Watch "') && step.title.endsWith('" once')) {
+          return {
+            ...step,
+            title: translate(locale, 'Watch "{title}" once', { title }),
+            body: translate(locale, step.body),
+          };
+        }
+        return {
+          ...step,
+          title: translate(locale, step.title),
+          body: translate(locale, step.body),
+        };
+      }),
+    };
+  }
+
+  return { ...lesson, category };
 }
 
 /* ------------------------------------------------------------------------- */
@@ -130,7 +160,8 @@ const hi: UiDict = {
   Done: "पूरा",
   Start: "शुरू करें",
   Quiz: "प्रश्नोत्तरी",
-  Plus: "Plus",
+  Plus: "प्लस",
+  PLUS: "प्लस",
   "More lessons with Plus": "Plus के साथ और पाठ",
   "{n} extra": "{n} अतिरिक्त",
   "{n} lessons in this group": "इस समूह में {n} पाठ",
@@ -242,6 +273,104 @@ const hi: UiDict = {
     "वह पासवर्ड मेल नहीं खाता। फिर से कोशिश करें।",
   "Could not reach the server. Please check your connection.":
     "सर्वर तक नहीं पहुँच सके। अपना कनेक्शन जाँचें।",
+
+
+  // Ask page, AI tutor, Plus lesson titles, helpline banner and shared labels
+  "Ask another question": "दूसरा सवाल पूछें",
+  "Ask any question and get an instant, step-by-step answer from your AI tutor. Your question is also saved to the Family corner.": "कोई भी सवाल पूछें और अपने AI ट्यूटर से तुरंत, स्टेप-बाय-स्टेप जवाब पाएं। आपका सवाल फैमिली कॉर्नर में भी सेव हो जाता है।",
+  "Ask the tutor": "ट्यूटर से पूछें",
+  "Could not reach the AI tutor. Please try again.": "AI ट्यूटर से संपर्क नहीं हो पाया। कृपया दोबारा कोशिश करें।",
+  "On": "चालू",
+  "Read aloud": "बोलकर सुनें",
+  "The AI tutor could not answer right now. Please try again.": "AI ट्यूटर अभी जवाब नहीं दे सका। कृपया दोबारा कोशिश करें।",
+  "The tutor is thinking…": "ट्यूटर सोच रहा है…",
+  "Thinking…": "सोच रहा है…",
+  "Translating…": "अनुवाद हो रहा है…",
+  "Type your question and the tutor will answer using this lesson.": "अपना सवाल टाइप करें और ट्यूटर इस पाठ का उपयोग करके जवाब देगा।",
+  "Unlimited questions (paid plan)": "असीमित सवाल (पेड प्लान)",
+  "{remaining} of 3 free questions left today": "आज के 3 मुफ्त सवालों में से {remaining} बाकी हैं",
+  "Get comfortable first": "पहले आराम से बैठ जाएं",
+  "Sit somewhere quiet and keep your phone in your hand. There is no timer, and you can pause whenever you like.": "किसी शांत जगह पर बैठें और अपना फोन हाथ में रखें। कोई टाइमर नहीं है, और जब चाहें तब रोक सकते हैं।",
+  "Watch \"{title}\" once": "\"{title}\" एक बार देखें",
+  "Read the step on the screen, then tap Read this aloud to hear it in your language before you try it.": "स्क्रीन पर दिया गया स्टेप पढ़ें, फिर खुद कोशिश करने से पहले अपनी भाषा में सुनने के लिए 'बोलकर सुनें' पर टैप करें।",
+  "Try it yourself": "खुद कोशिश करें",
+  "Open the app on your phone and follow along at your own speed. If a step feels confusing, tap Back and read it again.": "अपने फोन पर ऐप खोलें और अपनी गति से आगे बढ़ें। अगर कोई स्टेप मुश्किल लगे, तो 'पीछे जाएं' पर टैप करें और उसे दोबारा पढ़ें।",
+  "Practise again tomorrow": "कल फिर से अभ्यास करें",
+  "A short repeat the next day is what makes it stick. Come back to this lesson any time from the Lessons page.": "अगले दिन थोड़ा सा दोहराने से चीज़ें पक्की हो जाती हैं। 'लेसन्स' पेज से किसी भी समय इस पाठ पर वापस आएं।",
+  "A Plus lesson, grouped by difficulty so you can go a little further.": "एक Plus पाठ, कठिनाائی के अनुसार समूहीकृत ताकि आप थोड़ा और आगे बढ़ सकें।",
+  "Lost money? Call 1930": "पैसे खो गए? 1930 पर कॉल करें",
+  "Cyber fraud helpline — free, available 24 hours.": "साइबर फ्रॉड हेल्पलाइन — मुफ्त, 24 घंटे उपलब्ध।",
+  "Call 1930": "1930 पर कॉल करें",
+  "Main": "मुख्य",
+  "A phone showing a video call between a grandmother and her grandchild, with the GentleLearn bunny beside it": "एक फोन जिसमें एक दादी और उनके पोते-पोती के बीच वीडियो कॉल दिख रही है, और पास में GentleLearn बनी है",
+  "Request failed": "अनुरोध विफल रहा",
+  "Invalid request.": "अमान्य अनुरोध।",
+  "GEMINI_API_KEY is not configured on the server.": "सर्वर पर GEMINI_API_KEY कॉन्फ़िगर नहीं है।",
+  "Translation failed.": "अनुवाद विफल रहा।",
+  "Question is required.": "सवाल पूछना आवश्यक है।",
+  "The AI tutor did not return an answer. Please try again.": "AI ट्यूटर ने उत्तर नहीं दिया। कृपया फिर से कोशिश करें।",
+  "The AI tutor is busy right now. Please try again in a few seconds.": "AI ट्यूटर अभी व्यस्त है। कृपया कुछ सेकंड बाद फिर से कोशिश करें।",
+  "The AI tutor is busy right now. Please try again in a moment.": "AI ट्यूटर अभी व्यस्त है। कृपया थोड़ी देर में फिर से कोशिश करें।",
+  "Master your home screen": "अपनी होम स्क्रीन चलाना सीखें",
+  "Make text bigger and easier to read": "लिखावट को बड़ा और पढ़ने में आसान बनाएं",
+  "Understand phone notifications": "फोन के नोटिफ़िकेशन को समझें",
+  "Connect to Wi-Fi safely": "सुरक्षित रूप से Wi-Fi से कनेक्ट करें",
+  "Keep your phone charged and healthy": "अपने फोन को चार्ज और सुरक्षित रखें",
+  "Use your voice to control your phone": "बोलकर अपने फोन को नियंत्रित करें",
+  "Type messages without difficulty": "आसानी से संदेश टाइप करें",
+  "Save and organise contacts": "संपर्क (कॉल करने के नंबर) सेव और व्यवस्थित करें",
+  "Set alarms, timers, and reminders": "अलार्म, टाइमर और रिमाइंडर सेट करें",
+  "Send and listen to voice messages": "बोलकर संदेश भेजें और सुनें",
+  "Use emojis and stickers": "इमोजी और स्टिकर का उपयोग करें",
+  "Share a contact with someone": "किसी के साथ संपर्क (नंबर) साझा करें",
+  "Find, pin, and delete messages": "संदेश ढूंढें, पिन करें और हटाएं",
+  "Create a strong phone passcode": "फोन का एक मजबूत पासकोड बनाएं",
+  "Update your phone and apps": "अपने फोन और ऐप्स को अपडेट करें",
+  "Use a QR code safely": "सुरक्षित तरीके से QR कोड का उपयोग करें",
+  "Understand UPI payment basics": "UPI भुगतान की बुनियादी बातें समझें",
+  "Take clear photos": "साफ और स्पष्ट तस्वीरें लें",
+  "Create and find photo albums": "फोटो एल्बम बनाएं और ढूंढें",
+  "Watch videos with subtitles": "सबटाइटल के साथ वीडियो देखें",
+  "Listen to music and podcasts": "संगीत और पॉडकास्ट सुनें",
+  "Read books and newspapers online": "ऑनलाइन किताबें और अखबार पढ़ें",
+  "Find your way with Maps": "Maps की मदद से रास्ता ढूंढें",
+  "Free up space on your phone": "अपने फोन में खाली जगह (स्टोरेज) बनाएं",
+  "Join and manage family group chats": "पारिवारिक ग्रुप चैट में शामिल हों और उन्हें संभालें",
+  "Share your screen on a video call": "वीडियो कॉल पर अपनी स्क्रीन शेयर करें",
+  "Send photos and documents by email": "ईमेल से फोटो और दस्तावेज़ भेजें",
+  "Translate messages into your language": "संदेशों को अपनी भाषा में अनुवाद करें",
+  "Block unwanted callers and messages": "अनचाहे कॉलर और संदेशों को ब्लॉक करें",
+  "Store passwords safely": "पासवर्ड सुरक्षित रखें",
+  "Share your location only when needed": "ज़रूरत पड़ने पर ही अपनी लोकेशन शेयर करें",
+  "Report a suspicious message": "संदिग्ध संदेश की रिपोर्ट करें",
+  "Protect personal information online": "ऑनलाइन व्यक्तिगत जानकारी सुरक्षित रखें",
+  "Book a doctor's appointment online": "ऑनलाइन डॉक्टर का अपॉइंटमेंट बुक करें",
+  "Order groceries online": "ऑनलाइन किराने का सामान मंगाएं",
+  "Book a taxi or auto": "टैक्सी या ऑटो बुक करें",
+  "Check bus and train information": "बस और ट्रेन की जानकारी देखें",
+  "Make a video appointment with a doctor": "डॉक्टर के साथ वीडियो अपॉइंटमेंट लें",
+  "Download and print a document": "दस्तावेज़ डाउनलोड और प्रिंट करें",
+  "Check a bank transaction": "बैंक लेनदेन की जाँच करें",
+  "Download a bank statement": "बैंक स्टेटमेंट डाउनलोड करें",
+  "Set a spending alert": "खर्च का अलर्ट सेट करें",
+  "Pay utility bills online": "ऑनलाइन बिजली-पानी के बिल भरें",
+  "Recharge a phone or data plan": "फोन या डेटा प्लान रिचार्ज करें",
+  "Delete duplicate photos safely": "एक जैसी फोटो सुरक्षित रूप से हटाएं",
+  "Join an online hobby class": "ऑनलाइन हॅाबी क्लास से जुड़ें",
+  "Pay at a shop with your phone": "दुकान पर अपने फोन से भुगतान करें",
+  "Fix microphone and camera problems": "माइक्रोफोन और कैमरे की समस्या ठीक करें",
+  "Turn on two-step verification": "टू-स्टेप वेरिफिकेशन चालू करें",
+  "Control what apps can access": "कंट्रोल करें कि ऐप्स क्या एक्सेस कर सकते हैं",
+  "Recognise deepfake photos and videos": "डीपफेक फोटो और वीडियो पहचानें",
+  "Secure a lost or stolen phone": "खोए या चोरी हुए फोन को सुरक्षित करें",
+  "Book tickets for travel or events": "यात्रा या कार्यक्रमों के लिए टिकट बुक करें",
+  "Use government service websites": "सरकारी सेवा की वेबसाइटों का उपयोग करें",
+  "Recognise payment requests versus payments": "पेमेंट रिक्वेस्ट और भुगतान में अंतर पहचानें",
+  "Understand refunds and failed payments": "रिफंड और विफल भुगतान के बारे में समझें",
+  "Know what to do after a suspected payment scam": "जानें कि किसी संदिग्ध भुगतान घोटाले के बाद क्या करना चाहिए",
+  "Back up photos and contacts": "फ़ोटो और कॉन्टैक्ट्स का बैकअप लें",
+  "Cast a phone screen to a television": "फ़ोन की स्क्रीन को टेलीविज़न पर कास्ट करें",
+  "Use accessibility features": "अक्सेसिबिलिटी (सहूलियत) फ़ीचर्स का उपयोग करें",
 };
 
 export const uiDictionaries: Record<Locale, UiDict> = {

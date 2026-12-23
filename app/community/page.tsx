@@ -70,6 +70,23 @@ export default function CommunityPage() {
         )}
       />
 
+      <a
+        href="tel:1930"
+        className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-3xl border-2 border-amber-400 bg-amber-50 px-5 py-4 text-cocoa-800 shadow-sm transition-colors hover:bg-amber-100"
+      >
+        <span className="min-w-0">
+          <span className="display block text-xl font-extrabold sm:text-2xl">
+            {t("Lost money? Call 1930")}
+          </span>
+          <span className="mt-1 block text-base font-semibold text-cocoa-700">
+            {t("Cyber fraud helpline — free, available 24 hours.")}
+          </span>
+        </span>
+        <span className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-forest-600 px-5 py-2 text-lg font-bold text-white shadow-[0_4px_0_0_var(--color-forest-700)]">
+          {t("Call 1930")}
+        </span>
+      </a>
+
       <Card className="mt-8">
         <h2 className="text-xl text-cocoa-800">{t("Share your story")}</h2>
         <p className="mt-1 text-cocoa-700">
@@ -115,7 +132,7 @@ export default function CommunityPage() {
             />
           </label>
 
-          <p className="rounded-2xl bg-sand-100 px-4 py-3 text-sm font-semibold text-cocoa-700">
+          <p className="rounded-2xl bg-sand-100 px-4 py-3 text-base font-semibold text-cocoa-700">
             {t(
               "Please keep it safe: no phone numbers, account numbers or passwords.",
             )}
@@ -145,7 +162,7 @@ export default function CommunityPage() {
                   <p className="display text-lg font-bold text-cocoa-800">
                     {story.name}
                   </p>
-                  <p className="text-sm font-semibold text-cocoa-600">
+                  <p className="text-base font-semibold text-cocoa-600">
                     {prettyDate(story.createdAt)}
                   </p>
                 </div>

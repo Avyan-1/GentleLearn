@@ -10,7 +10,9 @@ export function HeroIllustration({ className = "" }: { className?: string }) {
       viewBox="0 0 600 480"
       className={className}
       role="img"
-      aria-label="A phone showing a video call between a grandmother and her grandchild, with the GentleLearn bunny beside it"
+      aria-label={t(
+        "A phone showing a video call between a grandmother and her grandchild, with the GentleLearn bunny beside it",
+      )}
     >
       {/* soft backdrop */}
       <rect x="26" y="26" width="548" height="428" rx="72" fill="#faf1df" />
@@ -55,12 +57,12 @@ export function HeroIllustration({ className = "" }: { className?: string }) {
       {/* floating progress card */}
       <g transform="rotate(4 470 300)">
         <rect x="398" y="266" width="164" height="72" rx="18" fill="#ffffff" stroke="#f4e3c3" strokeWidth="3" />
-        <text x="416" y="294" fontFamily="Nunito, system-ui, sans-serif" fontSize="15" fontWeight="700" fill="#5c4a3a">
+        <text x="416" y="294" fontFamily="Nunito, system-ui, sans-serif" fontSize="18" fontWeight="700" fill="#5c4a3a">
           {t("Step {a} of {b}", { a: 2, b: 4 })}
         </text>
         <rect x="416" y="304" width="128" height="10" rx="5" fill="#f4e3c3" />
         <rect x="416" y="304" width="64" height="10" rx="5" fill="#3f7d5e" />
-        <text x="416" y="330" fontFamily="Nunito, system-ui, sans-serif" fontSize="13" fontWeight="700" fill="#2a5641">
+        <text x="416" y="330" fontFamily="Nunito, system-ui, sans-serif" fontSize="18" fontWeight="700" fill="#2a5641">
           {t("Well done!")}
         </text>
       </g>

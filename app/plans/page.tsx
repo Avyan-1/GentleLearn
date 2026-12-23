@@ -80,7 +80,7 @@ export default function PlansPage() {
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-2xl text-cocoa-800">{t(plan.name)}</h2>
               <span
-                className={`rounded-full px-3 py-1 text-xs font-extrabold tracking-wide ${plan.badgeClass}`}
+                className={`rounded-full px-3 py-1 text-base font-extrabold tracking-wide ${plan.badgeClass}`}
               >
                 {t(plan.badge)}
               </span>
@@ -95,7 +95,7 @@ export default function PlansPage() {
               {plan.features.map((feature) => (
                 <li key={feature} className="flex items-start gap-3 text-cocoa-700">
                   <span
-                    className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm ${plan.checkClass}`}
+                    className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-base ${plan.checkClass}`}
                     aria-hidden="true"
                   >
                     ✓
@@ -115,7 +115,7 @@ export default function PlansPage() {
                   >
                     {t(plan.button)}
                   </button>
-                  <p className="mt-3 text-center text-sm font-bold text-cocoa-600">
+                  <p className="mt-3 text-center text-base font-bold text-cocoa-600">
                     {t("Coming soon")}
                   </p>
                 </>
@@ -135,7 +135,7 @@ export default function PlansPage() {
         </LinkButton>
       </div>
 
-      <p className="mt-6 text-center text-sm text-cocoa-600">
+      <p className="mt-6 text-center text-base text-cocoa-600">
         {t(
           "Payments are coming soon. No payment is taken today. Your current plan stays the same.",
         )}{" "}

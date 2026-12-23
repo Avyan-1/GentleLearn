@@ -125,7 +125,7 @@ export default function FamilyPage() {
                       </span>
                       <div>
                         <h3 className="text-2xl text-cocoa-800">{learner.name}</h3>
-                        <p className="text-sm font-semibold text-cocoa-600">
+                        <p className="text-base font-semibold text-cocoa-600">
                           {t("{done} of {total} free lessons finished", {
                             done,
                             total: freeLessons.length,
@@ -206,7 +206,7 @@ export default function FamilyPage() {
 
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     {activeLearnerId === learner.id ? (
-                      <span className="rounded-full bg-forest-500/15 px-3 py-1 text-sm font-bold text-forest-700">
+                      <span className="rounded-full bg-forest-500/15 px-3 py-1 text-base font-bold text-forest-700">
                         {t("Learning as {name}", { name: learner.name })}
                       </span>
                     ) : (
@@ -232,7 +232,7 @@ export default function FamilyPage() {
                   <details className="group mt-4 rounded-2xl border-2 border-sand-200">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-bold text-cocoa-800 hover:bg-sand-50 [&::-webkit-details-marker]:hidden">
                       <span>{t("See lesson progress")}</span>
-                      <span className="flex items-center gap-2 text-sm font-semibold text-cocoa-600">
+                      <span className="flex items-center gap-2 text-base font-semibold text-cocoa-600">
                         {done}/{freeLessons.length}
                         <span
                           aria-hidden="true"
@@ -258,7 +258,7 @@ export default function FamilyPage() {
                             </span>
                             <span
                               className={cx(
-                                "shrink-0 text-sm font-bold",
+                                "shrink-0 text-base font-bold",
                                 finished ? "text-forest-700" : "text-cocoa-600",
                               )}
                             >
@@ -291,7 +291,7 @@ export default function FamilyPage() {
               <li key={question.id}>
                 <Card className="p-5">
                   <p className="text-lg text-cocoa-800">{question.text}</p>
-                  <p className="mt-2 text-sm font-semibold text-cocoa-600">
+                  <p className="mt-2 text-base font-semibold text-cocoa-600">
                     {t("From {name}", { name: question.learnerName })}
                   </p>
                   {question.answer ? (

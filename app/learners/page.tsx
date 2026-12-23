@@ -81,7 +81,7 @@ export default function LearnersPage() {
                     <span className="display block truncate text-2xl font-bold text-cocoa-800">
                       {learner.name}
                     </span>
-                    <span className="mt-1 block text-sm font-semibold text-cocoa-600">
+                    <span className="mt-1 block text-base font-semibold text-cocoa-600">
                       {done === 0
                         ? t("Ready for the first lesson")
                         : done === 1
@@ -119,7 +119,7 @@ export default function LearnersPage() {
                 <span className="display block text-xl font-bold text-cocoa-800">
                   {t("Add someone new")}
                 </span>
-                <span className="mt-1 block text-sm font-semibold text-cocoa-600">
+                <span className="mt-1 block text-base font-semibold text-cocoa-600">
                   {t("A family member can set this up")}
                 </span>
               </span>

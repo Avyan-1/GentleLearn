@@ -192,7 +192,7 @@ function LoginForm() {
               )}
             >
               <span className="block text-lg font-bold">{item.native}</span>
-              <span className="block text-xs font-semibold opacity-80">
+              <span className="block text-base font-semibold opacity-80">
                 {item.label}
               </span>
             </button>

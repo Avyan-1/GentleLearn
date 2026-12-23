@@ -35,7 +35,7 @@ function StatusPill({
   return (
     <span
       className={cx(
-        "shrink-0 rounded-full px-3 py-1 text-sm font-bold",
+        "shrink-0 rounded-full px-3 py-1 text-base font-bold",
         done
           ? "bg-forest-600 text-white"
           : next
@@ -85,12 +85,12 @@ function Group({
           <span className="display block text-xl font-bold text-cocoa-800 sm:text-2xl">
             {title}
           </span>
-          <span className="mt-0.5 block text-sm font-semibold text-cocoa-600">
+          <span className="mt-0.5 block text-base font-semibold text-cocoa-600">
             {subtitle}
           </span>
         </span>
 
-        <span className="hidden shrink-0 rounded-full bg-sand-100 px-3 py-1 text-sm font-bold text-cocoa-700 sm:inline">
+        <span className="hidden shrink-0 rounded-full bg-sand-100 px-3 py-1 text-base font-bold text-cocoa-700 sm:inline">
           {done}/{total}
         </span>
         <span
@@ -132,7 +132,7 @@ export default function LessonsPage() {
     <div className="mx-auto max-w-4xl px-5 pt-6 pb-16">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-extrabold tracking-[0.14em] text-cocoa-600 uppercase">
+          <p className="text-base font-extrabold tracking-[0.14em] text-cocoa-600 uppercase">
             {t("Learning today")}
           </p>
           <h1 className="mt-1 text-4xl text-cocoa-800 sm:text-5xl">
@@ -154,7 +154,7 @@ export default function LessonsPage() {
             ⇄
           </span>
           <span>
-            <span className="block text-sm font-semibold text-white/85">
+            <span className="block text-base font-semibold text-white/85">
               {t("Not you, {name}?", { name: activeLearner.name })}
             </span>
             <span className="display block text-lg font-bold">
@@ -172,7 +172,7 @@ export default function LessonsPage() {
               total: freeLessons.length,
             })}
           </p>
-          <p className="text-sm font-semibold text-cocoa-600">
+          <p className="text-base font-semibold text-cocoa-600">
             {t("{percent}% of the free course", { percent })}
           </p>
         </div>
@@ -190,7 +190,7 @@ export default function LessonsPage() {
         <h2 className="text-2xl text-cocoa-800 sm:text-3xl">
           {t("Your learning path")}
         </h2>
-        <p className="text-sm font-semibold text-cocoa-600">
+        <p className="text-base font-semibold text-cocoa-600">
           {t("A gentle path, one stage at a time.")}
         </p>
       </div>
@@ -233,7 +233,7 @@ export default function LessonsPage() {
                 </span>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-extrabold tracking-[0.12em] text-cocoa-600 uppercase">
+                  <p className="text-base font-extrabold tracking-[0.12em] text-cocoa-600 uppercase">
                     {t("Stage {n} of {total}", {
                       n: stageIndex + 1,
                       total: learningPath.length,
@@ -244,7 +244,7 @@ export default function LessonsPage() {
                   </h3>
                 </div>
 
-                <span className="shrink-0 rounded-full bg-sand-100 px-3 py-1 text-sm font-bold text-cocoa-700">
+                <span className="shrink-0 rounded-full bg-sand-100 px-3 py-1 text-base font-bold text-cocoa-700">
                   {stageDone
                     ? t("Stage finished")
                     : t("{done} of {total} done", {
@@ -285,7 +285,7 @@ export default function LessonsPage() {
                             <span className="display block truncate text-lg font-bold text-cocoa-800">
                               {text.title}
                             </span>
-                            <span className="block text-sm font-semibold text-cocoa-600">
+                            <span className="block text-base font-semibold text-cocoa-600">
                               {t("about {n} minutes", { n: lesson.minutes })}
                               {lesson.quiz ? t(" · quiz") : ""}
                             </span>
@@ -307,7 +307,7 @@ export default function LessonsPage() {
       </ol>
 
       {quizLesson && !quizUnlocked ? (
-        <p className="mt-3 text-sm font-semibold text-cocoa-600">
+        <p className="mt-3 text-base font-semibold text-cocoa-600">
           {t("{done} of {total} free lessons finished so far.", {
             done: freeDone,
             total: freeLessons.length,
@@ -319,7 +319,7 @@ export default function LessonsPage() {
         <h2 className="text-xl text-cocoa-800 sm:text-2xl">
           {t("More lessons with Plus")}
         </h2>
-        <span className="text-sm font-bold text-cocoa-600">
+        <span className="text-base font-bold text-cocoa-600">
           {t("{n} extra", { n: plusLessons.length })}
         </span>
       </div>
@@ -347,7 +347,7 @@ export default function LessonsPage() {
                       className="flex items-center justify-between gap-3 rounded-2xl bg-sand-100 px-4 py-3 hover:bg-sand-200"
                     >
                       <span className="display min-w-0 truncate text-lg font-bold text-cocoa-800">
-                        {lesson.title}
+                        {localizeLesson(lesson, language).title}
                       </span>
                       <StatusPill done={false} plus />
                     </Link>

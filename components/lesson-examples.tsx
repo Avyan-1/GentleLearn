@@ -6,7 +6,7 @@ import type { ExampleKey } from "@/lib/lessons";
 
 function Flag({ n }: { n: number }) {
   return (
-    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-sm font-extrabold text-cocoa-800">
+    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-base font-extrabold text-cocoa-800">
       {n}
     </span>
   );
@@ -25,14 +25,14 @@ function Frame({
 
   return (
     <figure className="mt-5 rounded-2xl border-2 border-sand-200 bg-white p-4">
-      <figcaption className="text-xs font-extrabold tracking-[0.12em] text-cocoa-600 uppercase">
+      <figcaption className="text-base font-extrabold tracking-[0.12em] text-cocoa-600 uppercase">
         {t("Example — {title}", { title: t(title) })}
       </figcaption>
       <div className="mt-3 rounded-xl bg-sand-50 p-4">{children}</div>
-      <ol className="mt-3 space-y-1.5 text-sm text-cocoa-700">
+      <ol className="mt-3 space-y-1.5 text-base text-cocoa-700">
         {notes.map((note, index) => (
           <li key={note} className="flex items-start gap-2">
-            <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sand-200 text-[11px] font-extrabold text-cocoa-800">
+            <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sand-200 text-[16px] font-extrabold text-cocoa-800">
               {index + 1}
             </span>
             <span>{t(note)}</span>
@@ -75,8 +75,8 @@ function FraudEmail() {
       <div className="flex items-start gap-3">
         <Flag n={1} />
         <div className="min-w-0">
-          <p className="text-xs font-bold text-cocoa-600">{t("From")}</p>
-          <p className="font-mono text-sm break-all text-cocoa-800">
+          <p className="text-base font-bold text-cocoa-600">{t("From")}</p>
+          <p className="font-mono text-base break-all text-cocoa-800">
             alert@bank-secure-verify.info
           </p>
         </div>
@@ -85,7 +85,7 @@ function FraudEmail() {
       <div className="mt-3 flex items-start gap-3">
         <Flag n={2} />
         <div>
-          <p className="text-xs font-bold text-cocoa-600">{t("Message")}</p>
+          <p className="text-base font-bold text-cocoa-600">{t("Message")}</p>
           <p className="text-cocoa-800">{t("Dear customer,")}</p>
         </div>
       </div>
@@ -99,7 +99,7 @@ function FraudEmail() {
 
       <div className="mt-3 flex items-start gap-3">
         <Flag n={4} />
-        <p className="rounded-lg bg-forest-600 px-4 py-2 text-sm font-bold text-white underline">
+        <p className="rounded-lg bg-forest-600 px-4 py-2 text-base font-bold text-white underline">
           {t("Tap here to verify your account")}
         </p>
       </div>
@@ -120,24 +120,24 @@ function WebsiteAddress() {
         "When unsure, type the address yourself instead of tapping a link.",
       ]}
     >
-      <p className="text-xs font-bold text-cocoa-600">{t("Looks right")}</p>
+      <p className="text-base font-bold text-cocoa-600">{t("Looks right")}</p>
       <div className="mt-1 flex items-center gap-2 rounded-lg border-2 border-forest-500 bg-white px-3 py-2">
         <span aria-hidden="true">🔒</span>
-        <span className="font-mono text-sm text-cocoa-800">icicibank.com</span>
-        <span className="ml-auto rounded-full bg-forest-600 px-2 py-0.5 text-[11px] font-bold text-white">
+        <span className="font-mono text-base text-cocoa-800">icicibank.com</span>
+        <span className="ml-auto rounded-full bg-forest-600 px-2 py-0.5 text-[16px] font-bold text-white">
           {t("real")}
         </span>
       </div>
 
-      <p className="mt-4 text-xs font-bold text-cocoa-600">
+      <p className="mt-4 text-base font-bold text-cocoa-600">
         {t("Looks almost right")}
       </p>
       <div className="mt-1 flex items-center gap-2 rounded-lg border-2 border-red-300 bg-red-50 px-3 py-2">
         <span aria-hidden="true">🔒</span>
-        <span className="font-mono text-sm break-all text-red-600">
+        <span className="font-mono text-base break-all text-red-600">
           icicibank-<mark className="bg-amber-300 px-0.5 text-cocoa-800">secure-login</mark>.info
         </span>
-        <span className="ml-auto rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">
+        <span className="ml-auto rounded-full bg-red-600 px-2 py-0.5 text-[16px] font-bold text-white">
           {t("fake")}
         </span>
       </div>
@@ -158,9 +158,9 @@ function OtpMessage() {
       ]}
     >
       <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-forest-600 px-4 py-3 text-white">
-        <p className="text-sm opacity-90">{t("Your verification code")}</p>
+        <p className="text-base opacity-90">{t("Your verification code")}</p>
         <p className="display text-2xl tracking-[0.3em]">482 913</p>
-        <p className="mt-1 text-xs opacity-90">
+        <p className="mt-1 text-base opacity-90">
           {t("Never share this code with anyone.")}
         </p>
       </div>
@@ -168,7 +168,7 @@ function OtpMessage() {
       <div className="mt-4 flex items-start gap-3">
         <Flag n={2} />
         <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-cocoa-800">
-          <p className="text-sm font-bold">{t("Unknown caller")}</p>
+          <p className="text-base font-bold">{t("Unknown caller")}</p>
           <p className="mt-1">
             {t("“I am from your bank. Please read me the code on your phone.”")}
           </p>
@@ -191,14 +191,14 @@ function PrizeSms() {
       ]}
     >
       <div className="max-w-[90%] rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-cocoa-800">
-        <p className="text-sm font-bold text-cocoa-600">+91 90000 00000</p>
+        <p className="text-base font-bold text-cocoa-600">+91 90000 00000</p>
         <p className="mt-1">
           <BoldAmount
             text={t("Congratulations! You have won ₹25,000 in the lucky draw.")}
             amount="₹25,000"
           />
         </p>
-        <p className="mt-2 inline-block rounded-lg bg-amber-300 px-3 py-1 text-sm font-bold text-cocoa-800">
+        <p className="mt-2 inline-block rounded-lg bg-amber-300 px-3 py-1 text-base font-bold text-cocoa-800">
           {t("Pay ₹499 to claim your prize")}
         </p>
       </div>
@@ -219,7 +219,7 @@ function PhotoMessage() {
       ]}
     >
       <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-cocoa-800">
-        <p className="text-sm font-bold text-cocoa-600">{t("Grandchild")}</p>
+        <p className="text-base font-bold text-cocoa-600">{t("Grandchild")}</p>
         <div className="mt-2 overflow-hidden rounded-xl border-2 border-sand-200">
           <svg viewBox="0 0 320 180" className="h-auto w-full" aria-hidden="true">
             <rect width="320" height="180" fill="#f4e3c3" />
@@ -229,10 +229,10 @@ function PhotoMessage() {
           </svg>
         </div>
         <div className="mt-2 flex gap-2">
-          <span className="rounded-full bg-sand-100 px-3 py-1 text-xs font-bold text-cocoa-700">
+          <span className="rounded-full bg-sand-100 px-3 py-1 text-base font-bold text-cocoa-700">
             {t("Save")}
           </span>
-          <span className="rounded-full bg-sand-100 px-3 py-1 text-xs font-bold text-cocoa-700">
+          <span className="rounded-full bg-sand-100 px-3 py-1 text-base font-bold text-cocoa-700">
             {t("Open")}
           </span>
         </div>
@@ -255,7 +255,7 @@ function VideoCall() {
     >
       <div className="mx-auto max-w-[250px] rounded-[2rem] border-[6px] border-cocoa-800 bg-cocoa-800">
         <div className="rounded-[1.55rem] bg-sand-50 p-3">
-          <div className="flex items-center justify-between text-[11px] font-bold text-cocoa-600">
+          <div className="flex items-center justify-between text-[16px] font-bold text-cocoa-600">
             <span>9:41</span>
             <span aria-hidden="true">▮▮▮</span>
           </div>
@@ -264,22 +264,22 @@ function VideoCall() {
             <span className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-400 text-2xl font-bold text-cocoa-800">
               G
             </span>
-            <span className="absolute top-2 left-2 rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-bold text-cocoa-800">
+            <span className="absolute top-2 left-2 rounded-full bg-white/85 px-2 py-0.5 text-[16px] font-bold text-cocoa-800">
               {t("Grandchild")}
             </span>
-            <span className="absolute right-2 bottom-2 rounded bg-cocoa-800/60 px-2 py-0.5 text-[10px] font-bold text-white">
+            <span className="absolute right-2 bottom-2 rounded bg-cocoa-800/60 px-2 py-0.5 text-[16px] font-bold text-white">
               {t("You")}
             </span>
           </div>
 
           <div className="mt-3 flex justify-center gap-4">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-forest-600 text-sm text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-forest-600 text-base text-white">
               🎤
             </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sand-300 text-sm text-cocoa-800">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sand-300 text-base text-cocoa-800">
               📷
             </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-red-600 text-sm text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-red-600 text-base text-white">
               ✕
             </span>
           </div>
@@ -302,10 +302,10 @@ function BillPayment() {
       ]}
     >
       <div className="rounded-xl border-2 border-sand-200 bg-white p-4">
-        <p className="text-xs font-bold text-cocoa-600">{t("Electricity bill")}</p>
+        <p className="text-base font-bold text-cocoa-600">{t("Electricity bill")}</p>
         <p className="display mt-1 text-3xl text-cocoa-800">₹1,240</p>
 
-        <dl className="mt-3 space-y-2 text-sm text-cocoa-700">
+        <dl className="mt-3 space-y-2 text-base text-cocoa-700">
           <div className="flex justify-between gap-3">
             <dt>{t("Biller")}</dt>
             <dd className="text-right font-bold text-cocoa-800">
@@ -343,23 +343,23 @@ function CallerId() {
       ]}
     >
       <div className="mx-auto max-w-[250px] rounded-[2rem] bg-cocoa-800 p-4 text-center text-white">
-        <p className="text-[10px] font-extrabold tracking-[0.2em] text-sand-200 uppercase">
+        <p className="text-[16px] font-extrabold tracking-[0.2em] text-sand-200 uppercase">
           {t("Incoming call")}
         </p>
         <div className="mx-auto mt-3 flex h-16 w-16 items-center justify-center rounded-full bg-sand-200 text-xl font-bold text-cocoa-800">
           ?
         </div>
         <p className="display mt-2 text-xl">{t("Unknown number")}</p>
-        <p className="text-sm text-sand-200">+91 90000 00000</p>
-        <p className="mt-3 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-cocoa-800">
+        <p className="text-base text-sand-200">+91 90000 00000</p>
+        <p className="mt-3 rounded-full bg-amber-400 px-3 py-1 text-base font-bold text-cocoa-800">
           {t("“I am from your bank”")}
         </p>
 
         <div className="mt-4 flex justify-center gap-5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-600 text-sm">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-600 text-base">
             ✕
           </span>
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-forest-600 text-sm">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-forest-600 text-base">
             📞
           </span>
         </div>
@@ -381,20 +381,20 @@ function StrangeLink() {
       ]}
     >
       <div className="max-w-[90%] rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-cocoa-800">
-        <p className="text-sm font-bold text-cocoa-600">+91 90000 00000</p>
+        <p className="text-base font-bold text-cocoa-600">+91 90000 00000</p>
         <p className="mt-1">{t("Your parcel is held at the depot. Pay ₹25 here:")}</p>
-        <p className="mt-2 rounded-lg bg-sand-100 px-2 py-1 font-mono text-xs break-all text-forest-700 underline">
+        <p className="mt-2 rounded-lg bg-sand-100 px-2 py-1 font-mono text-base break-all text-forest-700 underline">
           http://parcel-fee-pay.info/track
         </p>
       </div>
 
-      <p className="mt-3 text-xs font-bold text-cocoa-600">{t("The link preview")}</p>
+      <p className="mt-3 text-base font-bold text-cocoa-600">{t("The link preview")}</p>
       <div className="mt-1 flex items-center gap-2 rounded-lg border-2 border-red-300 bg-red-50 px-3 py-2">
         <span aria-hidden="true">🔗</span>
-        <span className="font-mono text-xs break-all text-red-600">
+        <span className="font-mono text-base break-all text-red-600">
           parcel-fee-pay.info
         </span>
-        <span className="ml-auto rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">
+        <span className="ml-auto rounded-full bg-red-600 px-2 py-0.5 text-[16px] font-bold text-white">
           {t("not real")}
         </span>
       </div>
@@ -415,7 +415,7 @@ function FamilyInTrouble() {
       ]}
     >
       <div className="max-w-[92%] rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-cocoa-800">
-        <p className="text-sm font-bold text-cocoa-600">+91 90000 11111</p>
+        <p className="text-base font-bold text-cocoa-600">+91 90000 11111</p>
         <p className="mt-1">
           {t("Hi Mum, it's me. My phone broke, so this is my new number.")}
         </p>
@@ -429,7 +429,7 @@ function FamilyInTrouble() {
         </p>
       </div>
 
-      <div className="mt-3 rounded-xl border-2 border-amber-400 bg-amber-50 px-3 py-2 text-sm text-cocoa-800">
+      <div className="mt-3 rounded-xl border-2 border-amber-400 bg-amber-50 px-3 py-2 text-base text-cocoa-800">
         <strong>{t("Pause.")}</strong>{" "}
         {t("Call the number you already have saved before sending anything.")}
       </div>
@@ -450,7 +450,7 @@ function VoiceTyping() {
       ]}
     >
       <div className="rounded-xl border-2 border-sand-200 bg-white p-3">
-        <p className="text-xs font-bold text-cocoa-600">{t("Your message")}</p>
+        <p className="text-base font-bold text-cocoa-600">{t("Your message")}</p>
         <p className="mt-1 rounded-lg bg-sand-50 px-3 py-2 text-cocoa-800">
           {t("Hello beta, I reached home safely.")}
         </p>
@@ -464,7 +464,7 @@ function VoiceTyping() {
           </span>
           <span aria-hidden="true">➤</span>
         </div>
-        <p className="mt-2 text-center text-xs font-bold text-cocoa-600">
+        <p className="mt-2 text-center text-base font-bold text-cocoa-600">
           {t("Tap the microphone and speak")}
         </p>
       </div>
@@ -487,11 +487,11 @@ function QuietNight() {
       <div className="rounded-xl border-2 border-sand-200 bg-white p-4">
         <div className="flex items-center justify-between gap-3">
           <p className="font-bold text-cocoa-800">{t("Do Not Disturb")}</p>
-          <span className="rounded-full bg-forest-600 px-3 py-1 text-xs font-bold text-white">
+          <span className="rounded-full bg-forest-600 px-3 py-1 text-base font-bold text-white">
             {t("On")}
           </span>
         </div>
-        <dl className="mt-3 space-y-2 text-sm text-cocoa-700">
+        <dl className="mt-3 space-y-2 text-base text-cocoa-700">
           <div className="flex justify-between gap-3">
             <dt>{t("Allowed calls")}</dt>
             <dd className="font-bold text-cocoa-800">{t("Favourites")}</dd>
@@ -519,19 +519,19 @@ function LiveLocation() {
       ]}
     >
       <div className="max-w-[92%] rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-cocoa-800">
-        <p className="text-sm font-bold text-cocoa-600">{t("Family chat")}</p>
+        <p className="text-base font-bold text-cocoa-600">{t("Family chat")}</p>
         <div className="mt-2 overflow-hidden rounded-xl border-2 border-sand-200">
           <div className="flex h-24 items-center justify-center bg-forest-500/20 text-4xl">
             <span aria-hidden="true">📍</span>
           </div>
           <div className="bg-white px-3 py-2">
-            <p className="text-sm font-bold">{t("Live location · 1 hour")}</p>
-            <p className="text-xs font-semibold text-cocoa-600">
+            <p className="text-base font-bold">{t("Live location · 1 hour")}</p>
+            <p className="text-base font-semibold text-cocoa-600">
               {t("Share live location")}
             </p>
           </div>
         </div>
-        <p className="mt-2 inline-block rounded-full bg-sand-100 px-3 py-1 text-xs font-bold text-cocoa-700">
+        <p className="mt-2 inline-block rounded-full bg-sand-100 px-3 py-1 text-base font-bold text-cocoa-700">
           {t("Stop sharing")}
         </p>
       </div>
@@ -553,21 +553,21 @@ function AiChat() {
     >
       <div className="space-y-2">
         <div className="ml-auto max-w-[88%] rounded-2xl rounded-tr-sm bg-forest-600 px-4 py-3 text-white">
-          <p className="text-xs opacity-90">{t("You asked")}</p>
+          <p className="text-base opacity-90">{t("You asked")}</p>
           <p className="mt-1">
             {t("What are the side effects of amlodipine?")}
           </p>
         </div>
         <div className="max-w-[92%] rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-cocoa-800">
-          <p className="text-xs font-bold text-cocoa-600">{t("AI helper")}</p>
-          <p className="mt-1 text-sm">
+          <p className="text-base font-bold text-cocoa-600">{t("AI helper")}</p>
+          <p className="mt-1 text-base">
             {t(
               "Common side effects include ankle swelling and feeling tired. Please check with your doctor.",
             )}
           </p>
         </div>
       </div>
-      <p className="mt-3 rounded-xl border-2 border-amber-400 bg-amber-50 px-3 py-2 text-sm font-bold text-cocoa-800">
+      <p className="mt-3 rounded-xl border-2 border-amber-400 bg-amber-50 px-3 py-2 text-base font-bold text-cocoa-800">
         {t("Check with your doctor before changing any medicine.")}
       </p>
     </Frame>
@@ -587,25 +587,25 @@ function AiVoiceCall() {
       ]}
     >
       <div className="mx-auto max-w-[250px] rounded-[2rem] bg-cocoa-800 p-4 text-center text-white">
-        <p className="text-[10px] font-extrabold tracking-[0.2em] text-sand-200 uppercase">
+        <p className="text-[16px] font-extrabold tracking-[0.2em] text-sand-200 uppercase">
           {t("Incoming call")}
         </p>
         <div className="mx-auto mt-3 flex h-16 w-16 items-center justify-center rounded-full bg-sand-200 text-xl font-bold text-cocoa-800">
           R
         </div>
         <p className="display mt-2 text-xl">{t("Son")}</p>
-        <p className="text-sm text-sand-200">+91 90000 22222</p>
-        <p className="mt-3 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-cocoa-800">
+        <p className="text-base text-sand-200">+91 90000 22222</p>
+        <p className="mt-3 rounded-full bg-amber-400 px-3 py-1 text-base font-bold text-cocoa-800">
           {t("Voice can be copied")}
         </p>
-        <p className="mt-3 text-sm font-bold text-sand-100">
+        <p className="mt-3 text-base font-bold text-sand-100">
           {t("Hang up and call back")}
         </p>
         <div className="mt-3 flex justify-center gap-5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-600 text-sm">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-600 text-base">
             ✕
           </span>
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-forest-600 text-sm">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-forest-600 text-base">
             📞
           </span>
         </div>
@@ -629,11 +629,11 @@ function StorageCleanup() {
       <div className="rounded-xl border-2 border-sand-200 bg-white p-4">
         <div className="flex items-center justify-between gap-3">
           <p className="font-bold text-cocoa-800">{t("Manage storage")}</p>
-          <span className="rounded-full bg-sand-100 px-3 py-1 text-xs font-bold text-cocoa-700">
+          <span className="rounded-full bg-sand-100 px-3 py-1 text-base font-bold text-cocoa-700">
             {t("Larger than 5 MB")}
           </span>
         </div>
-        <ul className="mt-3 space-y-2 text-sm">
+        <ul className="mt-3 space-y-2 text-base">
           <li className="flex items-center justify-between gap-3 rounded-lg bg-sand-50 px-3 py-2">
             <span>{t("Good morning video")}</span>
             <span className="font-bold text-cocoa-600">18 MB</span>
@@ -643,7 +643,7 @@ function StorageCleanup() {
             <span className="font-bold text-cocoa-600">32 MB</span>
           </li>
         </ul>
-        <p className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-center text-sm font-bold text-white">
+        <p className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-center text-base font-bold text-white">
           {t("Delete selected")}
         </p>
       </div>
@@ -668,7 +668,7 @@ function RideBooking() {
           <p className="font-bold text-cocoa-800">{t("Auto")}</p>
           <p className="font-bold text-cocoa-800">₹85</p>
         </div>
-        <dl className="mt-3 space-y-2 text-sm text-cocoa-700">
+        <dl className="mt-3 space-y-2 text-base text-cocoa-700">
           <div className="flex justify-between gap-3">
             <dt>{t("Pickup")}</dt>
             <dd className="font-bold text-cocoa-800">{t("Main gate")}</dd>
@@ -703,13 +703,13 @@ function UpiPin() {
       ]}
     >
       <div className="rounded-xl border-2 border-sand-200 bg-white p-4">
-        <p className="text-xs font-bold text-cocoa-600">{t("Paying")}</p>
+        <p className="text-base font-bold text-cocoa-600">{t("Paying")}</p>
         <p className="display mt-1 text-2xl text-cocoa-800">{t("Sunita Sharma")}</p>
         <p className="display text-3xl text-cocoa-800">₹1,250</p>
         <div className="mt-3 rounded-lg bg-sand-100 px-3 py-2 text-center font-bold text-cocoa-700">
           {t("Enter UPI PIN")}
         </div>
-        <p className="mt-3 rounded-xl border-2 border-amber-400 bg-amber-50 px-3 py-2 text-xs font-bold text-cocoa-800">
+        <p className="mt-3 rounded-xl border-2 border-amber-400 bg-amber-50 px-3 py-2 text-base font-bold text-cocoa-800">
           {t("PIN sends money only — never to receive.")}
         </p>
       </div>
@@ -730,15 +730,15 @@ function EmergencyCard() {
       ]}
     >
       <div className="mx-auto max-w-[260px] rounded-[2rem] border-[6px] border-cocoa-800 bg-white p-3">
-        <div className="flex items-center justify-between text-[11px] font-bold text-cocoa-600">
+        <div className="flex items-center justify-between text-[16px] font-bold text-cocoa-600">
           <span>9:41</span>
           <span aria-hidden="true">▮▮▮</span>
         </div>
         <div className="mt-3 rounded-xl bg-sand-100 p-3">
-          <p className="text-sm font-extrabold text-cocoa-800">
+          <p className="text-base font-extrabold text-cocoa-800">
             {t("Emergency information")}
           </p>
-          <dl className="mt-2 space-y-1 text-xs text-cocoa-700">
+          <dl className="mt-2 space-y-1 text-base text-cocoa-700">
             <div className="flex justify-between gap-2">
               <dt>{t("Blood group")}</dt>
               <dd className="font-bold text-cocoa-800">B+</dd>
@@ -752,7 +752,7 @@ function EmergencyCard() {
               <dd className="font-bold text-cocoa-800">Meena</dd>
             </div>
           </dl>
-          <p className="mt-2 rounded-lg bg-red-600 px-3 py-1.5 text-center text-xs font-bold text-white">
+          <p className="mt-2 rounded-lg bg-red-600 px-3 py-1.5 text-center text-base font-bold text-white">
             {t("Call")}
           </p>
         </div>

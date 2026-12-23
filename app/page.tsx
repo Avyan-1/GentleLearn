@@ -54,7 +54,7 @@ export default function ChooseLanguagePage() {
                 <span className="block text-xl font-bold">{item.native}</span>
                 <span
                   className={cx(
-                    "block text-sm font-semibold",
+                    "block text-base font-semibold",
                     selected ? "text-white/85" : "text-cocoa-600",
                   )}
                 >

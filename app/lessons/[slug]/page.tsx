@@ -180,7 +180,7 @@ export default function LessonPage() {
 
       <Card padded={false} className="mt-4 overflow-hidden">
         <div className="bg-forest-600 px-5 py-4 text-white sm:px-7">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-base font-bold">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1">
               <span className="h-2 w-2 rounded-full bg-amber-400" aria-hidden="true" />
               {lesson.category}
@@ -235,7 +235,7 @@ export default function LessonPage() {
                     </ul>
                   ) : null}
 
-                  <p className="mt-3 text-sm font-semibold text-cocoa-600">
+                  <p className="mt-3 text-base font-semibold text-cocoa-600">
                     {t("Stars so far: {n}", { n: award.game.stars })} ·{" "}
                     {t("{n}-day streak", { n: award.game.streak })}
                   </p>
@@ -259,7 +259,7 @@ export default function LessonPage() {
             </div>
           ) : isQuiz && currentQuestion ? (
             <div>
-              <div className="flex items-center justify-between text-sm font-bold text-cocoa-600">
+              <div className="flex items-center justify-between text-base font-bold text-cocoa-600">
                 <span>
                   {t("Question {a} of {b}", { a: question + 1, b: total })}
                 </span>
@@ -358,7 +358,7 @@ export default function LessonPage() {
             </div>
           ) : onExampleStage && exampleKey ? (
             <div>
-              <div className="flex items-center justify-between text-sm font-bold text-cocoa-600">
+              <div className="flex items-center justify-between text-base font-bold text-cocoa-600">
                 <span>{t("A real example")}</span>
                 <span>
                   {t("Step {a} of {b}", { a: stageCount, b: stageCount })}
@@ -389,7 +389,7 @@ export default function LessonPage() {
             </div>
           ) : currentStep ? (
             <div>
-              <div className="flex items-center justify-between text-sm font-bold text-cocoa-600">
+              <div className="flex items-center justify-between text-base font-bold text-cocoa-600">
                 <span>
                   {t("Step {a} of {b}", {
                     a: step + 1,
@@ -470,7 +470,7 @@ export default function LessonPage() {
       ) : null}
 
       {progress[lesson.slug] && !finished ? (
-        <p className="mt-4 text-center text-sm font-semibold text-forest-700">
+        <p className="mt-4 text-center text-base font-semibold text-forest-700">
           {t("You have finished this lesson before. Doing it again is a good idea.")}
         </p>
       ) : null}

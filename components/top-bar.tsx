@@ -30,7 +30,7 @@ function NavLink({
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cx(
-        "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl px-2 py-2 text-sm font-bold whitespace-nowrap transition-colors sm:px-3 sm:text-base lg:text-lg",
+        "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl px-2 py-2 text-base font-bold whitespace-nowrap transition-colors sm:px-3 sm:text-base lg:text-lg",
         active
           ? "bg-sand-200 text-forest-700"
           : "text-cocoa-600 hover:bg-sand-200",
@@ -44,6 +44,7 @@ function NavLink({
 
 export function TopBar() {
   const pathname = usePathname();
+  const t = useT();
 
   const isActive = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(href));
@@ -59,7 +60,7 @@ export function TopBar() {
           </div>
 
           <nav
-            aria-label="Main"
+            aria-label={t("Main")}
             className="hidden items-center gap-2 lg:flex lg:gap-3"
           >
             {items.map((item) => (
@@ -70,7 +71,7 @@ export function TopBar() {
         </div>
 
         <nav
-          aria-label="Main"
+          aria-label={t("Main")}
           className="mt-2 flex w-full items-center gap-1 overflow-x-auto pb-1 lg:hidden"
         >
           {items.map((item) => (
