@@ -3,7 +3,10 @@ import { createClient } from "@supabase/supabase-js";
 import {
   LANGUAGE_NAMES,
   guessLanguageFromText,
+  hasNativeScript,
   languageName,
+  nativeScriptName,
+  needsNativeScriptTranslation,
   normalizeLanguageCode,
 } from "@/lib/languages";
 
@@ -234,6 +237,17 @@ function parseTranslatedPair(
   }
 }
 
+function translationMatchesTargetScript(
+  translated: TranslatedPair,
+  targetCode: string,
+): boolean {
+  if (!hasNativeScript(translated.question, targetCode)) return false;
+  if (translated.answer && !hasNativeScript(translated.answer, targetCode)) {
+    return false;
+  }
+  return true;
+}
+
 async function translatePair(
   apiKey: string,
   question: string,
@@ -241,14 +255,22 @@ async function translatePair(
   targetCode: string,
 ): Promise<TranslatedPair | null> {
   const targetName = languageName(targetCode);
+  const scriptName = nativeScriptName(targetCode) || "native";
+  const scriptRule =
+    targetCode === "en"
+      ? "Write everything in clear English using Latin script."
+      : `Write every translated word only in the native ${scriptName} script used for ${targetName}. Never use Latin/English letters, romanized spelling or Hinglish for ${targetName}.`;
   const systemText = [
     "You translate saved questions and AI tutor answers for GentleLearn, a calm learning app for older adults.",
-    `Translate faithfully and completely into ${targetName} using its natural ${targetName} script.`,
+    `Translate faithfully and completely into ${targetName}.`,
+    scriptRule,
     "Keep the meaning, numbers and steps. Use simple everyday words and do not shorten or leave any sentence unfinished.",
+    `Before answering, check that both the question and the answer use the native ${scriptName} script.`,
     "Return only valid JSON. Do not add markdown fences, notes or explanations.",
   ].join("\n");
   const userText = [
     `Translate both the question and the answer into ${targetName}.`,
+    `Use only the native ${scriptName} script. Do not write ${targetName} in Latin letters or Hinglish.`,
     'Return ONLY JSON in this exact shape: {"question":"...","answer":"..."}',
     "If the answer is empty, return an empty string for answer.",
     "",
@@ -277,13 +299,24 @@ async function translatePair(
       if (!result.ok) break;
 
       const parsed = parseTranslatedPair(result.text, answer);
-      if (parsed) return parsed;
+      if (parsed && translationMatchesTargetScript(parsed, targetCode)) {
+        return parsed;
+      }
 
-      console.warn(
-        "Question translation returned invalid JSON:",
-        model,
-        `attempt ${parseAttempt + 1}/2`,
-      );
+      if (parsed) {
+        console.warn(
+          "Question translation returned the wrong script:",
+          model,
+          targetCode,
+          `attempt ${parseAttempt + 1}/2`,
+        );
+      } else {
+        console.warn(
+          "Question translation returned invalid JSON:",
+          model,
+          `attempt ${parseAttempt + 1}/2`,
+        );
+      }
       const remaining = deadline - Date.now();
       if (parseAttempt === 0 && remaining > 2500) {
         await sleep(Math.min(700, remaining - 1500));
@@ -390,7 +423,13 @@ export async function POST(request: Request) {
     );
     const sourceLanguage =
       storedLanguage || guessLanguageFromText(originalQuestion) || "en";
-    if (sourceLanguage === targetCode) {
+    const sameLanguage = sourceLanguage === targetCode;
+    const needsScriptTranslation =
+      sameLanguage &&
+      targetCode !== "en" &&
+      (needsNativeScriptTranslation(originalQuestion, targetCode) ||
+        needsNativeScriptTranslation(originalAnswer, targetCode));
+    if (sameLanguage && !needsScriptTranslation) {
       return NextResponse.json({
         question: originalQuestion,
         answer: originalAnswer || null,
@@ -421,8 +460,20 @@ export async function POST(request: Request) {
           ? cachedRow.answer_text.trim()
           : "";
       // A usable cached row needs the question and, when the original had an
-      // answer, the answer too. Never treat a partial/failed row as cached.
-      if (cachedQuestion && (!originalAnswer || cachedAnswer)) {
+      // answer, the answer too. Both must be in the target's native script, so
+      // old Hinglish/Latin translations are ignored and replaced on success.
+      const completeCache =
+        Boolean(cachedQuestion) && (!originalAnswer || Boolean(cachedAnswer));
+      const correctScript =
+        completeCache &&
+        translationMatchesTargetScript(
+          {
+            question: cachedQuestion,
+            answer: originalAnswer ? cachedAnswer : null,
+          },
+          targetCode,
+        );
+      if (correctScript) {
         return NextResponse.json({
           question: cachedQuestion,
           answer: originalAnswer ? cachedAnswer : null,
@@ -430,6 +481,11 @@ export async function POST(request: Request) {
           cached: true,
         });
       }
+      console.warn(
+        "Ignoring cached translation in the wrong script:",
+        questionId,
+        targetCode,
+      );
     }
 
     const translated = await enqueueTranslation(() =>

@@ -3,7 +3,11 @@
 import { useEffect, useState } from "react";
 import { useT } from "@/components/i18n";
 import { Button, Card } from "@/components/ui";
-import { guessLanguageFromText, normalizeLanguageCode } from "@/lib/languages";
+import {
+  guessLanguageFromText,
+  needsNativeScriptTranslation,
+  normalizeLanguageCode,
+} from "@/lib/languages";
 import {
   translateQuestionRemote,
   type QuestionTranslation,
@@ -33,7 +37,10 @@ export function FamilyQuestionCard({
     guessLanguageFromText(question.text) ||
     "";
   const needsTranslation =
-    Boolean(sourceLang && question.text.trim()) && sourceLang !== targetLang;
+    Boolean(sourceLang && question.text.trim()) &&
+    (sourceLang !== targetLang ||
+      needsNativeScriptTranslation(question.text, targetLang) ||
+      needsNativeScriptTranslation(question.answer, targetLang));
   const requestKey = `${question.id}:${targetLang}`;
 
   const [attempt, setAttempt] = useState(0);

@@ -77,3 +77,65 @@ export function guessLanguageFromText(text: string | null | undefined): string {
   if (/[A-Za-z]/.test(value)) return "en";
   return "";
 }
+
+const NATIVE_SCRIPT_BY_LANGUAGE: Record<
+  string,
+  { name: string; pattern: string }
+> = {
+  en: { name: "Latin", pattern: "\\p{Script=Latin}" },
+  hi: { name: "Devanagari", pattern: "\\p{Script=Devanagari}" },
+  mr: { name: "Devanagari", pattern: "\\p{Script=Devanagari}" },
+  bn: { name: "Bengali", pattern: "\\p{Script=Bengali}" },
+  ta: { name: "Tamil", pattern: "\\p{Script=Tamil}" },
+  te: { name: "Telugu", pattern: "\\p{Script=Telugu}" },
+  gu: { name: "Gujarati", pattern: "\\p{Script=Gujarati}" },
+  kn: { name: "Kannada", pattern: "\\p{Script=Kannada}" },
+  ml: { name: "Malayalam", pattern: "\\p{Script=Malayalam}" },
+  pa: { name: "Gurmukhi", pattern: "\\p{Script=Gurmukhi}" },
+};
+
+function countScriptMatches(text: string, pattern: string): number {
+  const matches = text.match(new RegExp(pattern, "gu"));
+  return matches ? matches.length : 0;
+}
+
+export function nativeScriptName(value: string | null | undefined): string {
+  const code = normalizeLanguageCode(value);
+  return NATIVE_SCRIPT_BY_LANGUAGE[code]?.name ?? "";
+}
+
+/**
+ * True when the text is mostly written in the language's own script.
+ * For example, Hindi/Marathi need Devanagari, not romanized Hinglish.
+ * A few Latin brand names are tolerated when the native script is present.
+ */
+export function hasNativeScript(
+  text: string | null | undefined,
+  language: string | null | undefined,
+): boolean {
+  const value = String(text ?? "").trim();
+  const code = normalizeLanguageCode(language);
+  const spec = NATIVE_SCRIPT_BY_LANGUAGE[code];
+  if (!value || !spec) return false;
+
+  const totalLetters = countScriptMatches(value, "\\p{L}");
+  if (totalLetters === 0) return false;
+  const nativeLetters = countScriptMatches(value, spec.pattern);
+  if (nativeLetters === 0) return false;
+  if (code === "en") return nativeLetters / totalLetters >= 0.5;
+  return nativeLetters / totalLetters >= 0.3;
+}
+
+/**
+ * Romanized Hindi/Bengali/etc. should be translated even when the saved
+ * language code already matches the selected language.
+ */
+export function needsNativeScriptTranslation(
+  text: string | null | undefined,
+  language: string | null | undefined,
+): boolean {
+  const code = normalizeLanguageCode(language);
+  if (!code || code === "en") return false;
+  if (!String(text ?? "").trim()) return false;
+  return !hasNativeScript(text, code);
+}

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useApp } from "@/components/app-provider";
 import { useT } from "@/components/i18n";
 import { Button, Card, LinkButton, PageTitle } from "@/components/ui";
+import { needsNativeScriptTranslation } from "@/lib/languages";
 import { speak, stopVoice } from "@/lib/speech";
 
 export default function AskPage() {
@@ -64,7 +65,10 @@ export default function AskPage() {
   // Auto-translate displayed answer when navbar language changes.
   useEffect(() => {
     if (!originalAnswer) return;
-    if (originalLang === lang) {
+    if (
+      originalLang === lang &&
+      !needsNativeScriptTranslation(originalAnswer, lang)
+    ) {
       setAnswer(originalAnswer);
       setAnswerLang(lang);
       return;
