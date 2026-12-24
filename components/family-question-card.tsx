@@ -10,6 +10,11 @@ import {
 } from "@/lib/question-translation";
 import type { Question } from "@/lib/store";
 
+type RequestState =
+  | { key: string; status: "loading" }
+  | { key: string; status: "success"; translation: QuestionTranslation }
+  | { key: string; status: "error" };
+
 export function FamilyQuestionCard({
   question,
   language,
@@ -31,33 +36,44 @@ export function FamilyQuestionCard({
     Boolean(sourceLang && question.text.trim()) && sourceLang !== targetLang;
   const requestKey = `${question.id}:${targetLang}`;
 
-  const [translation, setTranslation] = useState<QuestionTranslation | null>(
-    null,
-  );
-  const [loadedKey, setLoadedKey] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [requestState, setRequestState] = useState<RequestState>({
+    key: "",
+    status: "loading",
+  });
 
   useEffect(() => {
     if (!needsTranslation) return;
     let cancelled = false;
+    setRequestState({ key: requestKey, status: "loading" });
     translateQuestionRemote(question.id, targetLang)
       .then((result) => {
         if (cancelled) return;
-        setTranslation(result);
-        setLoadedKey(requestKey);
+        if (result.ok) {
+          setRequestState({
+            key: requestKey,
+            status: "success",
+            translation: result.translation,
+          });
+        } else {
+          setRequestState({ key: requestKey, status: "error" });
+        }
       })
       .catch(() => {
         if (cancelled) return;
-        setTranslation(null);
-        setLoadedKey(requestKey);
+        setRequestState({ key: requestKey, status: "error" });
       });
     return () => {
       cancelled = true;
     };
-  }, [question.id, targetLang, needsTranslation, requestKey]);
+  }, [question.id, targetLang, needsTranslation, requestKey, attempt]);
 
+  const activeState = requestState.key === requestKey ? requestState : null;
+  const waiting =
+    needsTranslation && (!activeState || activeState.status === "loading");
+  const failed = needsTranslation && activeState?.status === "error";
   const currentTranslation =
-    loadedKey === requestKey ? translation : null;
-  const waiting = needsTranslation && loadedKey !== requestKey;
+    activeState?.status === "success" ? activeState.translation : null;
 
   const shownQuestion = waiting
     ? t("Translating…")
@@ -75,6 +91,11 @@ export function FamilyQuestionCard({
   const questionKey = `${question.id}:question`;
   const answerKey = `${question.id}:answer`;
 
+  function retryTranslation() {
+    setRequestState({ key: requestKey, status: "loading" });
+    setAttempt((count) => count + 1);
+  }
+
   return (
     <Card className="p-5">
       <p className="text-lg text-cocoa-800">{shownQuestion}</p>
@@ -82,6 +103,15 @@ export function FamilyQuestionCard({
         <p className="text-base font-semibold text-cocoa-600">
           {t("From {name}", { name: question.learnerName })}
         </p>
+        {failed ? (
+          <Button
+            variant="outline"
+            className="min-h-11 px-4 text-base"
+            onClick={retryTranslation}
+          >
+            {t("Try again")}
+          </Button>
+        ) : null}
         {!waiting && shownQuestion ? (
           <Button
             variant="ghost"

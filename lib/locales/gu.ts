@@ -161,6 +161,7 @@ export const guUi: UiDict = {
   "The tutor is thinking…": "ટ્યુટર વિચારી રહ્યા છે…",
   "Thinking…": "વિચારી રહ્યા છે…",
   "Translating…": "અનુવાદ થઈ રહ્યો છે…",
+  "Try again": "ફરી પ્રયાસ કરો",
   "Type your question and the tutor will answer using this lesson.": "તમારો પ્રશ્ન ટાઈપ કરો અને ટ્યુટર આ પાઠનો ઉપયોગ કરીને જવાબ આપશે.",
   "Unlimited questions (paid plan)": "અમર્યાદિત પ્રશ્નો (પેઇડ પ્લાન)",
   "{remaining} of 3 free questions left today": "આજે 3 મફત પ્રશ્નોમાંથી {remaining} બાકી છે",

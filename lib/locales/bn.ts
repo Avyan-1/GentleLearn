@@ -166,6 +166,7 @@ export const bnUi: UiDict = {
   "The tutor is thinking…": "শিক্ষক চিন্তা করছেন…",
   "Thinking…": "চিন্তা করা হচ্ছে…",
   "Translating…": "অনুবাদ করা হচ্ছে…",
+  "Try again": "আবার চেষ্টা করুন",
   "Type your question and the tutor will answer using this lesson.": "আপনার প্রশ্নটি লিখুন এবং শিক্ষক এই পাঠটি ব্যবহার করে উত্তর দেবেন।",
   "Unlimited questions (paid plan)": "সীমাহীন প্রশ্ন (পেইড প্ল্যান)",
   "{remaining} of 3 free questions left today": "আজ আর {remaining}টি বিনামূল্যে প্রশ্ন করার সুযোগ বাকি আছে",

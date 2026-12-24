@@ -167,6 +167,7 @@ export const taUi: UiDict = {
   "The tutor is thinking…": "ஆசிரியர் யோசித்துக்கொண்டிருக்கிறார்…",
   "Thinking…": "யோசிக்கிறது…",
   "Translating…": "மொழிபெயர்க்கிறது…",
+  "Try again": "மீண்டும் முயற்சிக்கவும்",
   "Type your question and the tutor will answer using this lesson.": "உங்கள் கேள்வியை தட்டச்சு செய்யுங்கள்; ஆசிரியர் இந்தப் பாடத்தைப் பயன்படுத்தி பதில் சொல்வார்.",
   "Unlimited questions (paid plan)": "வரம்பற்ற கேள்விகள் (கட்டணத் திட்டம்)",
   "{remaining} of 3 free questions left today": "இன்று 3 இலவசக் கேள்விகளில் {remaining} மீதமுள்ளன",

@@ -161,6 +161,7 @@ export const mrUi: UiDict = {
   "The tutor is thinking…": "ट्यूटर विचार करत आहे…",
   "Thinking…": "विचार करत आहे…",
   "Translating…": "भाषांतर करत आहे…",
+  "Try again": "पुन्हा प्रयत्न करा",
   "Type your question and the tutor will answer using this lesson.": "तुमचा प्रश्न टाईप करा आणि ट्यूटर या धड्याचा वापर करून उत्तर देईल.",
   "Unlimited questions (paid plan)": "अमर्यादित प्रश्न (सशुल्क योजना)",
   "{remaining} of 3 free questions left today": "आजचे ३ पैकी {remaining} मोफत प्रश्न शिल्लक आहेत",

@@ -286,6 +286,7 @@ const hi: UiDict = {
   "The tutor is thinking…": "ट्यूटर सोच रहा है…",
   "Thinking…": "सोच रहा है…",
   "Translating…": "अनुवाद हो रहा है…",
+  "Try again": "फिर से कोशिश करें",
   "Type your question and the tutor will answer using this lesson.": "अपना सवाल टाइप करें और ट्यूटर इस पाठ का उपयोग करके जवाब देगा।",
   "Unlimited questions (paid plan)": "असीमित सवाल (पेड प्लान)",
   "{remaining} of 3 free questions left today": "आज के 3 मुफ्त सवालों में से {remaining} बाकी हैं",

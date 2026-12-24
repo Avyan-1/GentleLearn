@@ -164,6 +164,7 @@ export const knUi: UiDict = {
   "The tutor is thinking…": "ಟ್ಯೂಟರ್ ಯೋಚಿಸುತ್ತಿದ್ದಾರೆ…",
   "Thinking…": "ಯೋಚಿಸುತ್ತಿದೆ…",
   "Translating…": "ಅನುವಾದಿಸುತ್ತಿದೆ…",
+  "Try again": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
   "Type your question and the tutor will answer using this lesson.": "ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ; ಟ್ಯೂಟರ್ ಈ ಪಾಠವನ್ನು ಬಳಸಿ ಉತ್ತರಿಸುತ್ತಾರೆ.",
   "Unlimited questions (paid plan)": "ಅಪರಿಮಿತ ಪ್ರಶ್ನೆಗಳು (ಪಾವತಿಸಿದ ಯೋಜನೆ)",
   "{remaining} of 3 free questions left today": "ಇಂದು 3 ಉಚಿತ ಪ್ರಶ್ನೆಗಳಲ್ಲಿ {remaining} ಉಳಿದಿವೆ",

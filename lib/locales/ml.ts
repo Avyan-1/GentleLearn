@@ -164,6 +164,7 @@ export const mlUi: UiDict = {
   "The tutor is thinking…": "ട്യൂട്ടർ ആലോചിക്കുന്നു…",
   "Thinking…": "ആലോചിക്കുന്നു…",
   "Translating…": "പരിഭാഷപ്പെടുത്തുന്നു…",
+  "Try again": "വീണ്ടും ശ്രമിക്കുക",
   "Type your question and the tutor will answer using this lesson.": "നിങ്ങളുടെ ചോദ്യം ടൈപ്പ് ചെയ്യുക; ട്യൂട്ടർ ഈ പാഠം ഉപയോഗിച്ച് ഉത്തരം നൽകും.",
   "Unlimited questions (paid plan)": "പരിധിയില്ലാത്ത ചോദ്യങ്ങൾ (പണമടക്കുന്ന പ്ലാൻ)",
   "{remaining} of 3 free questions left today": "ഇന്ന് 3 സൗജന്യ ചോദ്യങ്ങളിൽ {remaining} ബാക്കിയുണ്ട്",

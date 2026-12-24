@@ -165,6 +165,7 @@ export const teUi: UiDict = {
   "The tutor is thinking…": "ట్యూటర్ ఆలోచిస్తోంది…",
   "Thinking…": "ఆలోచిస్తోంది…",
   "Translating…": "అనువదిస్తోంది…",
+  "Try again": "మళ్లీ ప్రయత్నించండి",
   "Type your question and the tutor will answer using this lesson.": "మీ ప్రశ్నను టైప్ చేయండి మరియు ట్యూటర్ ఈ పాఠాన్ని ఉపయోగించి సమాధానం ఇస్తుంది.",
   "Unlimited questions (paid plan)": "అపరిమిత ప్రశ్నలు (పెయిడ్ ప్లాన్)",
   "{remaining} of 3 free questions left today": "ఈరోజు మిగిలిన 3 ఉచిత ప్రశ్నలలో {remaining} ఉన్నాయి",

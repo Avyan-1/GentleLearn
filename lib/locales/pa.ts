@@ -162,6 +162,7 @@ export const paUi: UiDict = {
   "The tutor is thinking…": "ਟਿਊਟਰ ਸੋਚ ਰਿਹਾ ਹੈ…",
   "Thinking…": "ਸੋਚ ਰਿਹਾ ਹੈ…",
   "Translating…": "ਅਨੁਵਾਦ ਹੋ ਰਿਹਾ ਹੈ…",
+  "Try again": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
   "Type your question and the tutor will answer using this lesson.": "ਆਪਣਾ ਸਵਾਲ ਲਿਖੋ ਅਤੇ ਟਿਊਟਰ ਇਸ ਪਾਠ ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਜਵਾਬ ਦੇਵੇਗਾ।",
   "Unlimited questions (paid plan)": "ਅਸੀਮਤ ਸਵਾਲ (ਭੁਗਤਾਨ ਵਾਲੀ ਯੋਜਨਾ)",
   "{remaining} of 3 free questions left today": "ਅੱਜ ਦੇ 3 ਮੁਫ਼ਤ ਸਵਾਲਾਂ ਵਿੱਚੋਂ {remaining} ਬਾਕੀ ਹਨ",

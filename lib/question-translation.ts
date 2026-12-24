@@ -8,26 +8,41 @@ export type QuestionTranslation = {
   language: string;
 };
 
+export type QuestionTranslationResult =
+  | { ok: true; translation: QuestionTranslation }
+  | { ok: false; status: number; error: string };
+
 /**
- * Ask the server to translate one saved question and its AI answer.
- *
- * The server checks Supabase's question_translations table first, so repeated
- * views and language switches reuse the saved translation. Any failure returns
- * null and the caller keeps showing the original wording.
+ * Family corner cards share one queue so translations run one at a time.
+ * The queue only holds requests, never failed results: a failure is returned
+ * to the card and can be retried later.
  */
-export async function translateQuestionRemote(
+let translationQueue: Promise<void> = Promise.resolve();
+const inFlight = new Map<string, Promise<QuestionTranslationResult>>();
+
+async function requestTranslation(
   questionId: string,
   language: string,
-): Promise<QuestionTranslation | null> {
-  if (!supabase) return null;
+): Promise<QuestionTranslationResult> {
+  if (!supabase) {
+    return {
+      ok: false,
+      status: 0,
+      error: "Translation service is not configured.",
+    };
+  }
+
+  let response: Response;
   try {
     const {
       data: { session },
     } = await supabase.auth.getSession();
     const token = session?.access_token;
-    if (!token) return null;
+    if (!token) {
+      return { ok: false, status: 401, error: "Please sign in again." };
+    }
 
-    const response = await fetch("/api/questions/translate", {
+    response = await fetch("/api/questions/translate", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -35,26 +50,76 @@ export async function translateQuestionRemote(
       },
       body: JSON.stringify({ questionId, language }),
     });
-    if (!response.ok) return null;
-
-    const data = (await response.json().catch(() => null)) as {
-      question?: unknown;
-      answer?: unknown;
-      language?: unknown;
-    } | null;
-    if (!data || typeof data.question !== "string" || !data.question.trim()) {
-      return null;
-    }
-
+  } catch (error) {
     return {
+      ok: false,
+      status: 0,
+      error: error instanceof Error ? error.message : "Network error",
+    };
+  }
+
+  const data = (await response.json().catch(() => null)) as {
+    question?: unknown;
+    answer?: unknown;
+    language?: unknown;
+    error?: unknown;
+  } | null;
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      status: response.status,
+      error:
+        typeof data?.error === "string" && data.error
+          ? data.error
+          : "Translation failed.",
+    };
+  }
+
+  if (!data || typeof data.question !== "string" || !data.question.trim()) {
+    return { ok: false, status: 502, error: "Translation failed." };
+  }
+
+  return {
+    ok: true,
+    translation: {
       question: data.question,
       answer: typeof data.answer === "string" ? data.answer : null,
       language:
         typeof data.language === "string" && data.language
           ? data.language
           : language,
-    };
-  } catch {
-    return null;
-  }
+    },
+  };
+}
+
+/**
+ * Ask the server to translate one saved question and its AI answer.
+ *
+ * Requests are queued one at a time across all Family corner cards. The server
+ * checks Supabase's question_translations table first, so repeated views and
+ * language switches reuse the saved translation. Failed results are never
+ * cached here or on the server.
+ */
+export function translateQuestionRemote(
+  questionId: string,
+  language: string,
+): Promise<QuestionTranslationResult> {
+  const key = `${questionId}:${language}`;
+  const existing = inFlight.get(key);
+  if (existing) return existing;
+
+  const task = translationQueue.then(
+    () => requestTranslation(questionId, language),
+    () => requestTranslation(questionId, language),
+  );
+  translationQueue = task.then(
+    () => undefined,
+    () => undefined,
+  );
+  inFlight.set(key, task);
+  void task.finally(() => {
+    if (inFlight.get(key) === task) inFlight.delete(key);
+  });
+  return task;
 }
