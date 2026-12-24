@@ -3,11 +3,12 @@ import { createClient } from "@supabase/supabase-js";
 import {
   LANGUAGE_NAMES,
   guessLanguageFromText,
-  hasNativeScript,
   languageName,
   nativeScriptName,
+  collectAllowedTranslationTerms,
   needsNativeScriptTranslation,
   normalizeLanguageCode,
+  translationHasOnlyTargetLanguage,
 } from "@/lib/languages";
 import {
   TRANSLATION_BUDGET_MS,
@@ -75,12 +76,28 @@ function parseTranslatedPair(
   }
 }
 
-function translationMatchesTargetScript(
+function translationMatchesTargetLanguage(
   translated: TranslatedPair,
   targetCode: string,
+  allowedTerms: Set<string>,
 ): boolean {
-  if (!hasNativeScript(translated.question, targetCode)) return false;
-  if (translated.answer && !hasNativeScript(translated.answer, targetCode)) {
+  if (
+    !translationHasOnlyTargetLanguage(
+      translated.question,
+      targetCode,
+      allowedTerms,
+    )
+  ) {
+    return false;
+  }
+  if (
+    translated.answer &&
+    !translationHasOnlyTargetLanguage(
+      translated.answer,
+      targetCode,
+      allowedTerms,
+    )
+  ) {
     return false;
   }
   return true;
@@ -91,6 +108,7 @@ async function translatePair(
   question: string,
   answer: string,
   targetCode: string,
+  allowedTerms: Set<string>,
 ): Promise<TranslatedPair | null> {
   const targetName = languageName(targetCode);
   const scriptName = nativeScriptName(targetCode) || "native";
@@ -98,17 +116,22 @@ async function translatePair(
     targetCode === "en"
       ? "Write everything in clear English using Latin script."
       : `Write every translated word only in the native ${scriptName} script used for ${targetName}. Never use Latin/English letters, romanized spelling or Hinglish for ${targetName}.`;
+  const languageRule =
+    targetCode === "en"
+      ? "Use only English words. Do not include words from other languages, except proper names, numbers and short terms like OTP or AI."
+      : `Use only ${targetName} words in the native ${scriptName} script. Do not include words or phrases from English or any other language, except proper names, numbers and short terms like OTP or AI.`;
   const systemText = [
     "You translate saved questions and AI tutor answers for GentleLearn, a calm learning app for older adults.",
     `Translate faithfully and completely into ${targetName}.`,
     scriptRule,
+    languageRule,
     "Keep the meaning, numbers and steps. Use simple everyday words and do not shorten or leave any sentence unfinished.",
-    `Before answering, check that both the question and the answer use the native ${scriptName} script.`,
+    `Before answering, check that both the question and the answer use only the native ${scriptName} script and contain no foreign-language words.`,
     "Return only valid JSON. Do not add markdown fences, notes or explanations.",
   ].join("\n");
   const userText = [
     `Translate both the question and the answer into ${targetName}.`,
-    `Use only the native ${scriptName} script. Do not write ${targetName} in Latin letters or Hinglish.`,
+    `Use only the native ${scriptName} script. Do not write ${targetName} in Latin letters or Hinglish, and do not mix in any other language.`,
     'Return ONLY JSON in this exact shape: {"question":"...","answer":"..."}',
     "If the answer is empty, return an empty string for answer.",
     "",
@@ -121,46 +144,48 @@ async function translatePair(
 
   const deadline = Date.now() + TRANSLATION_BUDGET_MS;
 
-  // Use the same fast primary model and fallback as the AI tutor route.
-  for (const model of TRANSLATION_MODELS) {
-    // If a model returns malformed JSON, give it one more try before switching.
-    for (let parseAttempt = 0; parseAttempt < 2; parseAttempt += 1) {
-      if (deadline - Date.now() < 1500) break;
+  // One primary attempt and one retry. If both contain foreign words or fail
+  // validation, return null so the caller keeps the original and caches nothing.
+  for (let attempt = 0; attempt < TRANSLATION_MODELS.length; attempt += 1) {
+    if (deadline - Date.now() < 1500) break;
 
-      const result = await callGeminiJsonWithRetry(
-        apiKey,
-        model,
-        systemText,
-        userText,
-        PAIR_SCHEMA,
-        deadline,
-        "Question translation",
-      );
-      if (!result.ok) break;
+    const model = TRANSLATION_MODELS[attempt];
+    const result = await callGeminiJsonWithRetry(
+      apiKey,
+      model,
+      systemText,
+      userText,
+      PAIR_SCHEMA,
+      deadline,
+      "Question translation",
+    );
 
+    if (result.ok) {
       const parsed = parseTranslatedPair(result.text, answer);
-      if (parsed && translationMatchesTargetScript(parsed, targetCode)) {
+      if (parsed && translationMatchesTargetLanguage(parsed, targetCode, allowedTerms)) {
         return parsed;
       }
 
       if (parsed) {
         console.warn(
-          "Question translation returned the wrong script:",
+          "Question translation contained foreign-language words:",
           model,
           targetCode,
-          `attempt ${parseAttempt + 1}/2`,
+          `attempt ${attempt + 1}/${TRANSLATION_MODELS.length}`,
         );
       } else {
         console.warn(
           "Question translation returned invalid JSON:",
           model,
-          `attempt ${parseAttempt + 1}/2`,
+          `attempt ${attempt + 1}/${TRANSLATION_MODELS.length}`,
         );
       }
-      const remaining = deadline - Date.now();
-      if (parseAttempt === 0 && remaining > 2500) {
-        await sleep(Math.min(700, remaining - 1500));
-      }
+    }
+
+    if (attempt === TRANSLATION_MODELS.length - 1) break;
+    const remaining = deadline - Date.now();
+    if (remaining > 2500) {
+      await sleep(Math.min(700, remaining - 1500));
     }
   }
   return null;
@@ -257,6 +282,10 @@ export async function POST(request: Request) {
     if (!originalQuestion) {
       return NextResponse.json({ error: "Question not found." }, { status: 404 });
     }
+    const allowedTerms = collectAllowedTranslationTerms(
+      originalQuestion,
+      originalAnswer,
+    );
 
     const storedLanguage = normalizeLanguageCode(
       typeof questionRow.language === "string" ? questionRow.language : "",
@@ -304,16 +333,17 @@ export async function POST(request: Request) {
       // old Hinglish/Latin translations are ignored and replaced on success.
       const completeCache =
         Boolean(cachedQuestion) && (!originalAnswer || Boolean(cachedAnswer));
-      const correctScript =
+      const correctLanguage =
         completeCache &&
-        translationMatchesTargetScript(
+        translationMatchesTargetLanguage(
           {
             question: cachedQuestion,
             answer: originalAnswer ? cachedAnswer : null,
           },
           targetCode,
+          allowedTerms,
         );
-      if (correctScript) {
+      if (correctLanguage) {
         return NextResponse.json({
           question: cachedQuestion,
           answer: originalAnswer ? cachedAnswer : null,
@@ -322,14 +352,20 @@ export async function POST(request: Request) {
         });
       }
       console.warn(
-        "Ignoring cached translation in the wrong script:",
+        "Ignoring cached translation with foreign-language words:",
         questionId,
         targetCode,
       );
     }
 
     const translated = await enqueueTranslation(() =>
-      translatePair(apiKey, originalQuestion, originalAnswer, targetCode),
+      translatePair(
+        apiKey,
+        originalQuestion,
+        originalAnswer,
+        targetCode,
+        allowedTerms,
+      ),
     );
     if (!translated) {
       return NextResponse.json(

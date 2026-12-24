@@ -126,6 +126,117 @@ export function hasNativeScript(
   return nativeLetters / totalLetters >= 0.3;
 }
 
+const TRANSLATION_WORD_RE =
+  /[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu;
+
+// Short, widely used abbreviations/brands that may stay in Latin letters inside
+// an Indian-language translation. Full foreign words are still rejected.
+const ALLOWED_FOREIGN_TERMS = new Set([
+  "otp",
+  "ai",
+  "upi",
+  "pin",
+  "sms",
+  "atm",
+  "gps",
+  "wifi",
+  "wi-fi",
+  "url",
+  "sim",
+  "id",
+  "kyc",
+  "pdf",
+  "qr",
+  "app",
+  "apps",
+  "cctv",
+  "ac",
+  "tv",
+  "led",
+  "usb",
+  "4g",
+  "5g",
+]);
+
+function scriptRegex(pattern: string): RegExp {
+  return new RegExp(`^${pattern}$`, "u");
+}
+
+function tokenUsesOnlyScript(token: string, pattern: string): boolean {
+  const letters = token.match(/\p{L}/gu) ?? [];
+  if (!letters.length) return false;
+  const re = scriptRegex(pattern);
+  return letters.every((letter) => re.test(letter));
+}
+
+function isAcronymOrBrand(token: string): boolean {
+  if (!/^[A-Za-z0-9]+$/.test(token)) return false;
+  const uppercaseCount = (token.match(/[A-Z]/g) ?? []).length;
+  if (uppercaseCount === 0) return false;
+  if (/^[A-Z0-9]+$/.test(token)) return true; // OTP, AI, UPI, 5G
+  return uppercaseCount >= 2; // WhatsApp, YouTube, PhonePe
+}
+
+/**
+ * Proper names and date words copied from the source text may remain in the
+ * translation. Only capitalized source tokens are remembered so ordinary
+ * lowercase foreign words are never allowed through.
+ */
+export function collectAllowedTranslationTerms(
+  ...sources: Array<string | null | undefined>
+): Set<string> {
+  const allowed = new Set<string>();
+  for (const source of sources) {
+    const tokens = String(source ?? "").match(TRANSLATION_WORD_RE) ?? [];
+    for (const token of tokens) {
+      if (token.length >= 2 && /[A-Z]/.test(token)) {
+        allowed.add(token.toLowerCase());
+      }
+    }
+  }
+  return allowed;
+}
+
+/**
+ * True when every word is in the target language's own script, except for
+ * numbers, short terms like OTP/AI, and proper names from the source text.
+ * Catches leaked foreign words such as Spanish "recientemente" inside Kannada.
+ */
+export function translationHasOnlyTargetLanguage(
+  text: string | null | undefined,
+  language: string | null | undefined,
+  allowedTerms?: Set<string>,
+): boolean {
+  const value = String(text ?? "").trim();
+  const code = normalizeLanguageCode(language);
+  const spec = NATIVE_SCRIPT_BY_LANGUAGE[code];
+  if (!value || !spec) return false;
+  if (!hasNativeScript(value, code)) return false;
+
+  const tokens = value.match(TRANSLATION_WORD_RE) ?? [];
+  if (!tokens.length) return false;
+
+  const allowed = allowedTerms ?? new Set<string>();
+  const targetScript = scriptRegex(spec.pattern);
+
+  for (const token of tokens) {
+    if (tokenUsesOnlyScript(token, spec.pattern)) continue;
+
+    const letters = token.match(/\p{L}/gu) ?? [];
+    // Mixed-script words are not valid in any target language here.
+    if (letters.some((letter) => targetScript.test(letter))) return false;
+
+    const lower = token.toLowerCase();
+    if (ALLOWED_FOREIGN_TERMS.has(lower)) continue;
+    if (isAcronymOrBrand(token)) continue;
+    if (allowed.has(token) || allowed.has(lower)) continue;
+
+    return false;
+  }
+
+  return true;
+}
+
 /**
  * Romanized Hindi/Bengali/etc. should be translated even when the saved
  * language code already matches the selected language.

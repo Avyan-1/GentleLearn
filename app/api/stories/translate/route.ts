@@ -2,11 +2,12 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import {
   LANGUAGE_NAMES,
-  hasNativeScript,
+  collectAllowedTranslationTerms,
   languageName,
   nativeScriptName,
   needsStoryTranslation,
   normalizeLanguageCode,
+  translationHasOnlyTargetLanguage,
 } from "@/lib/languages";
 import {
   TRANSLATION_BUDGET_MS,
@@ -114,6 +115,7 @@ async function translateStory(
   apiKey: string,
   storyText: string,
   targetCode: string,
+  allowedTerms: Set<string>,
 ): Promise<StoryTranslationResult> {
   const targetName = languageName(targetCode);
   const scriptName = nativeScriptName(targetCode) || "native";
@@ -121,20 +123,25 @@ async function translateStory(
     targetCode === "en"
       ? "Write the translated story in clear English using Latin script."
       : `Write every translated word only in the native ${scriptName} script used for ${targetName}. Never use Latin/English letters, romanized spelling or Hinglish for ${targetName}.`;
+  const languageRule =
+    targetCode === "en"
+      ? "Use only English words. Do not include words from other languages, except names, numbers and short terms like OTP or AI."
+      : `Use only ${targetName} words in the native ${scriptName} script. Do not include words or phrases from English or any other language, except names, numbers and short terms like OTP or AI.`;
 
   const systemText = [
     "You translate community stories for GentleLearn, a calm learning app for older adults.",
     `Translate only the story text into ${targetName}.`,
     "Do not translate, replace or change people's names, place names, dates, times, numbers or amounts. Keep them exactly as they are written.",
     scriptRule,
+    languageRule,
     "Keep the meaning and tone, use simple everyday words, and do not shorten or leave any sentence unfinished.",
-    `Before answering, check that the translated story uses the native ${scriptName} script.`,
+    `Before answering, check that the translated story uses only the native ${scriptName} script and has no foreign-language words.`,
     "Return only valid JSON. Do not add markdown fences, notes or explanations.",
   ].join("\n");
 
   const userText = [
     `Translate this story into ${targetName}.`,
-    `Use only the native ${scriptName} script. Do not write ${targetName} in Latin letters or Hinglish.`,
+    `Use only the native ${scriptName} script. Do not write ${targetName} in Latin letters or Hinglish, and do not mix in any other language.`,
     "Keep all names and dates exactly as written.",
     'Return ONLY JSON in this exact shape: {"text":"..."}',
     "",
@@ -144,45 +151,51 @@ async function translateStory(
 
   const deadline = Date.now() + TRANSLATION_BUDGET_MS;
 
-  for (const model of TRANSLATION_MODELS) {
-    for (let parseAttempt = 0; parseAttempt < 2; parseAttempt += 1) {
-      if (deadline - Date.now() < 1500) break;
+  // One primary attempt and one retry. If both contain foreign-language words
+  // or fail validation, return failure so the original stays and nothing is cached.
+  for (let attempt = 0; attempt < TRANSLATION_MODELS.length; attempt += 1) {
+    if (deadline - Date.now() < 1500) break;
 
-      const result = await callGeminiJsonWithRetry(
-        apiKey,
-        model,
-        systemText,
-        userText,
-        STORY_SCHEMA,
-        deadline,
-        "Story translation",
-      );
-      if (!result.ok) break;
+    const model = TRANSLATION_MODELS[attempt];
+    const result = await callGeminiJsonWithRetry(
+      apiKey,
+      model,
+      systemText,
+      userText,
+      STORY_SCHEMA,
+      deadline,
+      "Story translation",
+    );
 
+    if (result.ok) {
       const parsed = parseTranslatedStory(result.text);
-      if (parsed && hasNativeScript(parsed, targetCode)) {
+      if (
+        parsed &&
+        translationHasOnlyTargetLanguage(parsed, targetCode, allowedTerms)
+      ) {
         return { ok: true, text: parsed };
       }
 
       if (parsed) {
         console.warn(
-          "Story translation returned the wrong script:",
+          "Story translation contained foreign-language words:",
           model,
           targetCode,
-          `attempt ${parseAttempt + 1}/2`,
+          `attempt ${attempt + 1}/${TRANSLATION_MODELS.length}`,
         );
       } else {
         console.warn(
           "Story translation returned invalid JSON:",
           model,
-          `attempt ${parseAttempt + 1}/2`,
+          `attempt ${attempt + 1}/${TRANSLATION_MODELS.length}`,
         );
       }
+    }
 
-      const remaining = deadline - Date.now();
-      if (parseAttempt === 0 && remaining > 2500) {
-        await sleep(Math.min(700, remaining - 1500));
-      }
+    if (attempt === TRANSLATION_MODELS.length - 1) break;
+    const remaining = deadline - Date.now();
+    if (remaining > 2500) {
+      await sleep(Math.min(700, remaining - 1500));
     }
   }
 
@@ -280,6 +293,7 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
+    const allowedTerms = collectAllowedTranslationTerms(storyText);
 
     // Already in the target language/script (for example English to English).
     if (!needsStoryTranslation(storyText, targetCode)) {
@@ -313,7 +327,10 @@ export async function POST(request: Request) {
         typeof cachedRow.story_text === "string"
           ? cachedRow.story_text.trim()
           : "";
-      if (cachedText && hasNativeScript(cachedText, targetCode)) {
+      if (
+        cachedText &&
+        translationHasOnlyTargetLanguage(cachedText, targetCode, allowedTerms)
+      ) {
         return NextResponse.json({
           text: cachedText,
           language: targetCode,
@@ -321,7 +338,7 @@ export async function POST(request: Request) {
         });
       }
       console.warn(
-        "Ignoring cached story translation in the wrong script:",
+        "Ignoring cached story translation with foreign-language words:",
         storyId,
         targetCode,
       );
@@ -331,7 +348,7 @@ export async function POST(request: Request) {
     let job = inFlightTranslations.get(jobKey);
     if (!job) {
       job = enqueueTranslation(() =>
-        translateStory(apiKey, storyText, targetCode),
+        translateStory(apiKey, storyText, targetCode, allowedTerms),
       ).then(async (result) => {
         // Failed results are never cached, in memory or in Supabase.
         if (!result.ok) return result;
