@@ -168,3 +168,48 @@ select
 from auth.users u
 on conflict (user_id) do nothing;
 
+
+-- ---------------------------------------------------------------------------
+-- Community story translations.
+-- Shared cache keyed by story ID and language. Stories themselves stay on the
+-- device, so story_id is plain text (seed IDs and local UUIDs both work).
+-- Any signed-in reader (the same audience as Community stories) can read
+-- these rows, but only the server (using SUPABASE_SERVICE_ROLE_KEY) can write.
+-- ---------------------------------------------------------------------------
+
+create table if not exists public.story_translations (
+  story_id text not null,
+  language text not null,
+  story_text text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (story_id, language)
+);
+
+grant usage on schema public to authenticated, service_role;
+
+-- Browsers may read translations, never change them.
+revoke all on public.story_translations from public;
+revoke all on public.story_translations from anon;
+revoke all on public.story_translations from authenticated;
+grant select on public.story_translations to authenticated;
+grant select, insert, update on public.story_translations to service_role;
+
+alter table public.story_translations enable row level security;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'story_translations'
+      and policyname = 'story translations are readable by signed-in readers'
+  ) then
+    create policy "story translations are readable by signed-in readers"
+      on public.story_translations
+      for select
+      using (true);
+  end if;
+end
+$$;

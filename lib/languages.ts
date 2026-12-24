@@ -139,3 +139,21 @@ export function needsNativeScriptTranslation(
   if (!String(text ?? "").trim()) return false;
   return !hasNativeScript(text, code);
 }
+
+/**
+ * Whether Community story text should be sent for translation.
+ *
+ * Hindi and Marathi share Devanagari, so we cannot reliably tell them apart
+ * from the script alone; those are passed to the cache/translator instead.
+ * Text with no letters (only numbers or symbols) never needs translating.
+ */
+export function needsStoryTranslation(
+  text: string | null | undefined,
+  language: string | null | undefined,
+): boolean {
+  const value = String(text ?? "").trim();
+  const code = normalizeLanguageCode(language);
+  if (!value || !code || !/\p{L}/u.test(value)) return false;
+  if (code === "hi" || code === "mr") return true;
+  return !hasNativeScript(value, code);
+}

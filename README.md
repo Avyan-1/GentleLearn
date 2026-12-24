@@ -64,9 +64,12 @@ What changes when it is on:
   Supabase Auth. No email is ever sent. The phone number is kept in user
   metadata.
 
-The `service_role` key is only used by `/api/auth/signup` to confirm the account
-immediately. If you leave it out, sign-up falls back to the public client and
-you must switch off **Confirm email** in Supabase → Authentication → Providers.
+The `service_role` key is only used on the server: `/api/auth/signup` confirms
+new accounts immediately, and `/api/stories/translate` writes the shared
+Community story translation cache. If you leave it out, sign-up falls back to
+the public client and you must switch off **Confirm email** in Supabase →
+Authentication → Providers, and story translations still display but are not
+cached.
 
 Accounts made before Supabase was switched on stay on the device and do not
 migrate automatically. Create the account again with the same phone number to

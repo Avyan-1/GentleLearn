@@ -3,19 +3,10 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/app-provider";
+import { CommunityStoryCard } from "@/components/community-story-card";
 import { useT } from "@/components/i18n";
-import { Button, Card, PageTitle, cx } from "@/components/ui";
+import { Button, Card, PageTitle } from "@/components/ui";
 import { hasHelped, markHelped } from "@/lib/store";
-
-function prettyDate(iso: string) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
 
 export default function CommunityPage() {
   const router = useRouter();
@@ -25,6 +16,7 @@ export default function CommunityPage() {
     activeLearner,
     stories,
     shareStory,
+    language,
   } = useApp();
   const t = useT();
 
@@ -157,39 +149,19 @@ export default function CommunityPage() {
           {stories.map((story) => {
             const didHelp = Boolean(helped[story.id]);
             return (
-              <Card as="li" key={story.id}>
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="display text-lg font-bold text-cocoa-800">
-                    {story.name}
-                  </p>
-                  <p className="text-base font-semibold text-cocoa-600">
-                    {prettyDate(story.createdAt)}
-                  </p>
-                </div>
-                <p className="mt-2 text-lg leading-relaxed text-cocoa-700">
-                  {story.text}
-                </p>
-                <button
-                  type="button"
-                  disabled={didHelp}
-                  onClick={() => {
-                    markHelped(story.id);
-                    setHelped((current) => ({
-                      ...current,
-                      [story.id]: true,
-                    }));
-                  }}
-                  className={cx(
-                    "mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 py-2 font-bold transition-colors",
-                    didHelp
-                      ? "border-forest-500 bg-forest-500/10 text-forest-700"
-                      : "border-sand-200 bg-white text-cocoa-700 hover:bg-sand-100",
-                  )}
-                >
-                  <span aria-hidden="true">{didHelp ? "🙏" : "🤝"}</span>
-                  {didHelp ? t("Thank you for saying so") : t("This helped me")}
-                </button>
-              </Card>
+              <CommunityStoryCard
+                key={story.id}
+                story={story}
+                language={language}
+                didHelp={didHelp}
+                onHelped={() => {
+                  markHelped(story.id);
+                  setHelped((current) => ({
+                    ...current,
+                    [story.id]: true,
+                  }));
+                }}
+              />
             );
           })}
         </ul>
