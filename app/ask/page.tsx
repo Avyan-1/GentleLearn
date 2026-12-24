@@ -154,7 +154,7 @@ export default function AskPage() {
       // Save to Family corner only after a successful AI answer.
       if (activeLearner) {
         try {
-          askQuestion(text.trim(), String(data?.answer ?? ""));
+          askQuestion(text.trim(), String(data?.answer ?? ""), lang);
         } catch {
           // ignore save errors
         }
@@ -189,7 +189,7 @@ export default function AskPage() {
       .trim();
     if (!clean) return;
     setSpeaking(true);
-    await speak(clean, lang, () => setSpeaking(false));
+    await speak(clean, answerLang || lang, () => setSpeaking(false));
   }
 
   function askAnother() {

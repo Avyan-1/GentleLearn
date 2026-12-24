@@ -196,6 +196,10 @@ export async function syncFromRemote(): Promise<string> {
       learnerName: row.learner_name as string,
       text: row.text as string,
       answer: (row.answer as string | null) ?? undefined,
+      language:
+        typeof row.language === "string" && row.language
+          ? row.language
+          : undefined,
       createdAt: row.created_at as string,
     }));
     cacheQuestions(phone, questions);
@@ -272,12 +276,24 @@ export async function pushQuestion(question: Question) {
     text: question.text,
     created_at: question.createdAt,
   };
+  const optional: Record<string, unknown> = {
+    answer: question.answer ?? null,
+    language: question.language ?? null,
+  };
   let { error } = await supabase
     .from("questions")
-    .insert({ ...base, answer: question.answer ?? null });
-  // If the `answer` column has not been added yet, still save the question.
-  if (error && /answer/i.test(error.message)) {
-    ({ error } = await supabase.from("questions").insert(base));
+    .insert({ ...base, ...optional });
+
+  // If optional columns have not been added to an older database yet, still
+  // save what we can without losing the question.
+  for (const column of ["answer", "language"] as const) {
+    if (!error) break;
+    if (new RegExp(column, "i").test(error.message) && column in optional) {
+      delete optional[column];
+      ({ error } = await supabase
+        .from("questions")
+        .insert({ ...base, ...optional }));
+    }
   }
   if (error) console.warn("GentleLearn sync (question):", error.message);
 }

@@ -20,6 +20,8 @@ export type Question = {
   text: string;
   createdAt: string;
   answer?: string;
+  /** Language the question and answer were originally saved in. */
+  language?: string;
 };
 
 export type Progress = Record<string, string>;
@@ -237,6 +239,7 @@ export function addQuestion(
   learnerName: string,
   text: string,
   answer?: string,
+  language?: string,
 ) {
   const questions = [
     ...getQuestions(phone),
@@ -247,6 +250,7 @@ export function addQuestion(
       text,
       createdAt: new Date().toISOString(),
       answer,
+      language,
     },
   ];
   write(keys.questions(phone), questions);

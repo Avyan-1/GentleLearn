@@ -44,6 +44,8 @@ device, and "Read this aloud" uses the best voice the browser has installed.
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor → New query**, paste `supabase/schema.sql`, and run it.
+   Re-running it on an existing project is safe and adds any new tables or
+   columns.
 3. Open **Project Settings → API** and copy:
    - Project URL → `NEXT_PUBLIC_SUPABASE_URL`
    - `anon` public key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
@@ -53,8 +55,9 @@ device, and "Read this aloud" uses the best voice the browser has installed.
 What changes when it is on:
 
 - Accounts are real Supabase Auth users, so signing in works on any device.
-- Learners, lesson progress and family questions live in Postgres and are
-  protected by row-level security (`auth.uid() = user_id`).
+- Learners, lesson progress, family questions, their translations and saved
+  AI answers live in Postgres and are protected by row-level security
+  (`auth.uid() = user_id`).
 - The browser keeps a local cache, so pages still open instantly and keep
   working briefly offline. Changes are written locally first, then synced.
 - Phone numbers are mapped to a private `@phone.gentlelearn.app` address for

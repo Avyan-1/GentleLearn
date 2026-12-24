@@ -3,10 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useApp } from "@/components/app-provider";
+import { FamilyQuestionCard } from "@/components/family-question-card";
 import { useT } from "@/components/i18n";
 import { Button, Card, LinkButton, PageTitle, cx } from "@/components/ui";
 import { localizeLesson } from "@/lib/i18n";
 import { freeLessons } from "@/lib/lessons";
+import { speak, stopVoice, unlockVoice } from "@/lib/speech";
 import { getProgress } from "@/lib/store";
 
 export default function FamilyPage() {
@@ -29,10 +31,35 @@ export default function FamilyPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [justAdded, setJustAdded] = useState<string | null>(null);
+  const [speakingKey, setSpeakingKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (ready && !phone) router.replace("/login");
   }, [ready, phone, router]);
+
+  useEffect(() => {
+    stopVoice();
+    setSpeakingKey(null);
+    return () => {
+      stopVoice();
+    };
+  }, [language]);
+
+  async function toggleSpeak(key: string, text: string, voiceLanguage: string) {
+    if (speakingKey === key) {
+      stopVoice();
+      setSpeakingKey(null);
+      return;
+    }
+    const clean = text.replace(/[#*_`~]/g, "").replace(/\s+/g, " ").trim();
+    if (!clean) return;
+    stopVoice();
+    unlockVoice();
+    setSpeakingKey(key);
+    await speak(clean, voiceLanguage || language || "en", () => {
+      setSpeakingKey((current) => (current === key ? null : current));
+    });
+  }
 
   if (!ready || !phone) {
     return <div className="min-h-[60vh]" aria-busy="true" />;
@@ -289,28 +316,12 @@ export default function FamilyPage() {
           <ul className="mt-4 space-y-3">
             {questions.map((question) => (
               <li key={question.id}>
-                <Card className="p-5">
-                  <p className="text-lg text-cocoa-800">{question.text}</p>
-                  <p className="mt-2 text-base font-semibold text-cocoa-600">
-                    {t("From {name}", { name: question.learnerName })}
-                  </p>
-                  {question.answer ? (
-                    <details className="group mt-3 rounded-2xl border-2 border-sand-200">
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 font-bold text-cocoa-800 hover:bg-sand-50 [&::-webkit-details-marker]:hidden">
-                        <span>{t("AI answer")}</span>
-                        <span
-                          aria-hidden="true"
-                          className="text-base transition-transform group-open:rotate-180"
-                        >
-                          ▾
-                        </span>
-                      </summary>
-                      <p className="whitespace-pre-wrap border-t-2 border-sand-100 px-4 py-3 text-base leading-relaxed text-cocoa-800">
-                        {question.answer}
-                      </p>
-                    </details>
-                  ) : null}
-                </Card>
+                <FamilyQuestionCard
+                  question={question}
+                  language={language}
+                  speakingKey={speakingKey}
+                  onToggleSpeak={toggleSpeak}
+                />
               </li>
             ))}
           </ul>

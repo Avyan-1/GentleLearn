@@ -26,13 +26,29 @@ create table if not exists public.questions (
   created_at timestamptz not null default now()
 );
 
--- Existing databases: add the AI answer column if it is missing.
+-- Existing databases: add the AI answer and original language columns if missing.
 alter table public.questions add column if not exists answer text;
+alter table public.questions add column if not exists language text;
+
+-- Translations of saved questions and AI answers, one row per question and
+-- language. They are private to the same family account as the question.
+create table if not exists public.question_translations (
+  question_id uuid not null references public.questions (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  language text not null,
+  question_text text not null,
+  answer_text text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (question_id, language)
+);
 
 create index if not exists learners_user_id_idx on public.learners (user_id);
 create index if not exists progress_user_id_idx on public.progress (user_id);
 create index if not exists progress_learner_id_idx on public.progress (learner_id);
 create index if not exists questions_user_id_idx on public.questions (user_id);
+create index if not exists question_translations_user_id_idx
+  on public.question_translations (user_id);
 
 -- Signed-in users reach these tables through the API. Row-level security below
 -- decides which rows they can touch; these grants only open the tables.
@@ -40,13 +56,16 @@ grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on public.learners to authenticated;
 grant select, insert, update, delete on public.progress to authenticated;
 grant select, insert, update, delete on public.questions to authenticated;
+grant select, insert, update, delete on public.question_translations to authenticated;
 revoke all on public.learners from anon;
 revoke all on public.progress from anon;
 revoke all on public.questions from anon;
+revoke all on public.question_translations from anon;
 
 alter table public.learners enable row level security;
 alter table public.progress enable row level security;
 alter table public.questions enable row level security;
+alter table public.question_translations enable row level security;
 
 drop policy if exists "learners are private to their account" on public.learners;
 create policy "learners are private to their account"
@@ -68,6 +87,21 @@ create policy "questions are private to their account"
   for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+drop policy if exists "question translations are private to their account" on public.question_translations;
+create policy "question translations are private to their account"
+  on public.question_translations
+  for all
+  using (auth.uid() = user_id)
+  with check (
+    auth.uid() = user_id
+    and exists (
+      select 1
+      from public.questions q
+      where q.id = question_translations.question_id
+        and q.user_id = auth.uid()
+    )
+  );
 
 -- ---------------------------------------------------------------------------
 -- One profile row per account.

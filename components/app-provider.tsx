@@ -72,7 +72,7 @@ type AppContextValue = AppState & {
     slug: string,
     quiz?: { correct: number; total: number },
   ) => Award | null;
-  askQuestion: (text: string, answer?: string) => void;
+  askQuestion: (text: string, answer?: string, language?: string) => void;
   shareStory: (name: string, text: string) => Story | null;
   chooseLanguage: (code: string) => void;
 };
@@ -235,7 +235,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         refresh();
         return award;
       },
-      askQuestion: (text, answer) => {
+      askQuestion: (text, answer, language) => {
         if (!state.phone || !state.activeLearner) return;
         const questions = addQuestionToStore(
           state.phone,
@@ -243,6 +243,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           state.activeLearner.name,
           text,
           answer,
+          language || state.language || "en",
         );
         const added = questions[questions.length - 1];
         if (added && isSupabaseConfigured) void pushQuestion(added);
